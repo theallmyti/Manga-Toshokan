@@ -1,0 +1,104 @@
+/* micro.css: springy micro-interactions for ui/micro.js. Transform, opacity and stroke only, 120-600 ms, no layout shift.
+   Reduced motion: every animation is off and states change instantly. */
+
+:root {
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --spring-soft: cubic-bezier(.22, 1.28, .36, 1);
+}
+
+/* +1 pop */
+.mi-host { position: relative; }
+.mi-squash { animation: mi-squash 240ms var(--spring) both; }
+@keyframes mi-squash { 0% { scale: 1; } 35% { scale: .95; } 100% { scale: 1; } }
+.mi-float { position: absolute; inset-inline: 0; top: 4px; text-align: center; font-size: .8125rem; font-weight: 700; line-height: 1; pointer-events: none; animation: mi-float 520ms var(--ease-out) both; }
+@keyframes mi-float { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 1; } 100% { opacity: 0; translate: 0 -26px; } }
+.mi-pop { animation: mi-pop 380ms var(--spring) both; }
+@keyframes mi-pop { 0% { scale: 1; } 30% { scale: .8; } 65% { scale: 1.25; } 100% { scale: 1; } }
+
+/* Digit roll */
+.mi-roll { display: inline-flex; }
+.mi-d { position: relative; display: inline-block; overflow: hidden; white-space: pre; vertical-align: bottom; }
+.mi-turn .mi-new { display: inline-block; animation: mi-in 320ms var(--spring-soft) both; }
+.mi-turn .mi-old { position: absolute; inset: 0; animation: mi-out 320ms var(--ease-out) both; }
+@keyframes mi-in { from { translate: 0 calc(var(--mi-dir, 1) * 100%); opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes mi-out { from { translate: 0 0; opacity: 1; } to { translate: 0 calc(var(--mi-dir, 1) * -100%); opacity: 0; } }
+.mi-roll-over { position: absolute; grid-column: 2; inset-block: 0; display: grid; place-items: center; font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums slashed-zero; pointer-events: none; }
+.stepper { position: relative; }
+.input.mi-hide { color: transparent; }
+
+/* Drawn check and label morph */
+.mi-check { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mi-check path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mi-draw 280ms var(--ease-out) 60ms forwards; }
+@keyframes mi-draw { to { stroke-dashoffset: 0; } }
+.mi-morph { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.mi-morph > span { animation: mi-swap 220ms var(--spring-soft) both; }
+@keyframes mi-swap { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+
+/* Ring loaders */
+.mi-ring { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; animation: mi-turn 900ms linear infinite; }
+.mi-ring circle { stroke-dasharray: 70 30; animation: mi-breathe 1100ms ease-in-out infinite; }
+@keyframes mi-turn { to { rotate: 360deg; } }
+@keyframes mi-breathe { 0%, 100% { stroke-dasharray: 24 76; } 50% { stroke-dasharray: 70 30; } }
+.mi-dots { animation: none; fill: currentColor; stroke: none; }
+.mi-dots circle { stroke-dasharray: none; animation: mi-dot 960ms ease-in-out infinite; animation-delay: calc(var(--i) * 120ms); }
+@keyframes mi-dot { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
+.mi-busy { display: inline-grid; place-items: center; margin-inline-end: 8px; }
+button[aria-busy="true"] > .mi-busy + *, .mi-busy { vertical-align: middle; }
+
+/* Bell */
+.mi-bell { transform-origin: 50% 12%; animation: mi-bell 600ms ease-out both; }
+@keyframes mi-bell { 0% { rotate: 0deg; } 15% { rotate: 16deg; } 35% { rotate: -13deg; } 55% { rotate: 8deg; } 75% { rotate: -4deg; } 100% { rotate: 0deg; } }
+
+/* Lock */
+.mi-lock rect, .mi-lock path { transition: transform 280ms var(--spring); }
+.mi-lock .mi-shackle { transform-box: fill-box; transform-origin: 100% 100%; }
+.mi-lock[data-locked="false"] .mi-shackle { transform: translateY(-2.5px) rotate(-22deg); }
+
+/* Moon <-> sun */
+.mi-ms .mi-moon, .mi-ms .mi-sun { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 420ms var(--spring), opacity 200ms var(--ease-out); }
+.mi-ms[data-mode="moon"] .mi-sun { transform: rotate(90deg) scale(.4); opacity: 0; }
+.mi-ms[data-mode="sun"] .mi-moon { transform: rotate(-70deg) scale(.4); opacity: 0; }
+
+/* Download: arrow drops into the tray, then a check draws */
+.mi-dl .mi-tick { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.mi-dl.mi-play .mi-arrow { animation: mi-drop 520ms var(--spring) both; }
+.mi-dl.mi-play .mi-tick { animation: mi-draw 280ms var(--ease-out) 520ms forwards; }
+.mi-dl.mi-done .mi-arrow { opacity: 0; }
+.mi-dl.mi-done .mi-tick { stroke-dashoffset: 0; }
+@keyframes mi-drop { 0% { translate: 0 0; opacity: 1; } 55% { translate: 0 5px; opacity: 1; } 100% { translate: 0 5px; opacity: 0; } }
+
+/* Refresh spin with overshoot */
+.mi-spin { animation: mi-spin 580ms var(--spring) both; }
+@keyframes mi-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+
+/* Switch: the knob slides with a spring and stretches while pressed (applies to every Settings switch) */
+.track { justify-content: flex-start; }
+.track i { transition: transform var(--dur-normal) var(--spring), width var(--dur-fast) var(--ease-out); }
+.setting-title[aria-checked="true"] .track i { transform: translateX(20px); }
+.setting-title:active .track i { width: 30px; }
+.setting-title[aria-checked="true"]:active .track i { transform: translateX(14px); }
+
+/* Sliding pill under the pressed segmented button */
+.seg.mi-pill { position: relative; }
+.seg.mi-pill::before { content: ""; position: absolute; left: 0; top: 0; width: var(--mi-w); height: var(--mi-h); border-radius: var(--r-in); background: var(--solid); transform: translate(var(--mi-x), var(--mi-y)); transition: transform 320ms var(--spring-soft), width 320ms var(--spring-soft); pointer-events: none; }
+.seg.mi-pill > .row { position: relative; }
+.seg.mi-pill > .row[aria-pressed="true"] { background: transparent; }
+.seg.mi-pill > .row[aria-pressed="true"]:hover, .seg.mi-pill > .row[aria-pressed="true"]:active { background: transparent; }
+.seg.mi-pill > .row[aria-pressed="true"] { color: var(--on-solid); }
+
+/* Add (+) turns into x while its sheet is open */
+.head [data-act="add"] .ic { transition: transform 320ms var(--spring); }
+body:has(dialog.panel[data-panel="add"][open]) .head [data-act="add"] .ic { transform: rotate(45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mi-squash, .mi-pop, .mi-float, .mi-turn .mi-new, .mi-turn .mi-old, .mi-morph > span, .mi-bell, .mi-spin,
+  .mi-ring, .mi-ring circle, .mi-dots circle, .mi-dl.mi-play .mi-arrow { animation: none; }
+  .mi-check path, .mi-dl.mi-play .mi-tick { animation: none; stroke-dashoffset: 0; }
+  .mi-lock rect, .mi-lock path, .mi-ms .mi-moon, .mi-ms .mi-sun, .track i, .seg.mi-pill::before,
+  .head [data-act="add"] .ic { transition: none; }
+  .mi-dl.mi-play .mi-arrow { opacity: 0; }
+  .mi-ring circle { stroke-dasharray: 70 30; }
+}
+
+.theme-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.auth-stage .btnx .mi-busy { color: inherit; }

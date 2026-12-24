@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- index.html: page shell. Holds the icon family, the two floating islands, the search layer and the
+     message area. start.js loads the store and draws screens into #screen. -->
+<html lang="en" data-theme="dark" data-bar="floating">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'none'; base-uri 'none';">
+  <meta name="theme-color" content="#222222" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e4e4e4" media="(prefers-color-scheme: light)">
+  <meta name="description" content="Manga Toshokan: your manga library, reading progress and new chapters in one place.">
+  <link rel="icon" href="data:,">
+  <title>Manga Toshokan</title>
+  <script src="platform/insets.js"></script>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/parts.css">
+  <link rel="stylesheet" href="styles/screens.css">
+  <link rel="stylesheet" href="styles/profile.css">
+  <link rel="stylesheet" href="styles/login.css">
+  <link rel="stylesheet" href="styles/tour.css">
+  <link rel="stylesheet" href="styles/micro.css">
+</head>
+<body>
+  <!-- One icon family: 24 box, 2px round strokes. -->
+  <svg width="0" height="0" class="icons-defs" aria-hidden="true" focusable="false">
+    <symbol id="i-library" viewBox="0 0 24 24"><rect x="3.5" y="4" width="4.5" height="16" rx="1.5"/><rect x="10" y="4" width="4.5" height="16" rx="1.5"/><path d="M17 5.5l3.6 14"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-set" viewBox="0 0 24 24"><path d="M8 10l4-5 4 5M8 14l4 5 4-5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.9z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5.2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7M6.5 7l.75 11.4a2 2 0 0 0 2 1.9h5.5a2 2 0 0 0 2-1.9L17.5 7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 14.5l6-6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.500 6l-6 6 6 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="3"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></symbol>
+    <symbol id="i-finger" viewBox="0 0 24 24"><path d="M5 11a7 7 0 0 1 14 0v2M8 19c.8-2 1-4.500 1-8a3 3 0 0 1 6 0c0 4-.3 7-1.300 10M12 11c0 4-.4 7-1.500 10M18.500 16.500c-.2 1.500-.5 2.500-.8 3.500M5 14.500V16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M10 5H5v14h14v-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.4v.1"/></symbol>
+    <symbol id="i-noimage" viewBox="0 0 24 24"><path d="M8 5h9.5A2.5 2.5 0 0 1 20 7.5V16M4 7v9.500A2.5 2.5 0 0 0 6.500 19H17M3.500 3.500l17 17"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.500"/><path d="M4.500 16.500l5-5 4 4 2.500-2.500 3.500 3.500M15.500 9v.1"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M7.5 6.5 9 4.5h6l1.5 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><path d="M4 10a12 12 0 0 1 5-2.800M14 7a12 12 0 0 1 6 3M7.500 13.500a7 7 0 0 1 4-1.500M12 18v.1M4 4l16 16"/></symbol>
+    <symbol id="i-reading" viewBox="0 0 24 24"><path d="M12 6.500C9.500 4.800 6.500 4.500 3.500 5v13c3-.5 6-.2 8.500 1.500 2.500-1.700 5.500-2 8.500-1.500V5c-3-.5-6-.2-8.500 1.500zM12 6.500v13"/></symbol>
+    <symbol id="i-break" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M10 9v6M14 9v6"/></symbol>
+    <symbol id="i-season" viewBox="0 0 24 24"><path d="M6 21V4M6 5h12l-2.500 4L18 13H6"/></symbol>
+    <symbol id="i-completed" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M8.500 12.300l2.500 2.500 4.600-5"/></symbol>
+    <symbol id="i-cancelled" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.300 9.300l5.400 5.400M14.700 9.300l-5.400 5.400"/></symbol>
+    <symbol id="i-look" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 20h16M6 16v-5m6 5V4m6 12V8"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9m-9 4h4"/></symbol>
+    <symbol id="i-update" viewBox="0 0 24 24"><path d="M20 10a8.3 8.3 0 0 0-14-4L4 8m0-5v5h5M4 14a8.3 8.3 0 0 0 14 4l2-2m0 5v-5h-5"/></symbol>
+    <!-- A miniature shelf uses the foreground and page tokens of the mode it depicts. -->
+    <symbol id="shelf" viewBox="0 0 88 88">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 65h64" opacity=".5"/>
+        <rect x="18" y="27" width="11" height="35" rx="2.5"/>
+        <path d="M21 33h5m-5 3h5m-4 20h3"/>
+        <rect x="32.5" y="19" width="12" height="43" rx="2.5" fill="currentColor"/>
+        <path d="M35.5 26h6m-6 4h6m-6 25h6" stroke="var(--page)"/>
+        <g transform="rotate(-15 62 62)"><rect x="56" y="24" width="12" height="38" rx="2.5"/><path d="M59 31h6m-6 23h6m-6 3h6"/><circle cx="62" cy="40" r="1.5" fill="currentColor"/></g>
+      </g>
+    </symbol>
+    <!-- A quiet skyline with no separate palette or network assets. -->
+    <symbol id="skyline" viewBox="0 0 356 94">
+      <g fill="currentColor">
+        <path d="M267 12a19 19 0 1 0 21 25 17 17 0 0 1-21-25Z"/>
+        <path d="m218 24 1.4 4.5L224 30l-4.6 1.4L218 36l-1.4-4.6L212 30l4.6-1.5ZM310 15l1 3.5 3.5 1-3.5 1L310 24l-1-3.5-3.5-1 3.5-1ZM89 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
+        <g opacity=".65"><circle cx="153" cy="21" r="1.3"/><circle cx="40" cy="24" r="1.2"/><circle cx="177" cy="38" r="1"/><circle cx="235" cy="11" r="1"/><circle cx="330" cy="38" r="1.4"/><circle cx="114" cy="32" r=".9"/><circle cx="60" cy="12" r="1"/></g>
+        <path opacity=".13" d="M0 46 32 34 58 48 69 42 107 60 141 43 156 48 190 29 224 52 246 46 276 61 314 40 356 53V94H0Z"/>
+        <path opacity=".21" d="M0 59 38 47 65 61 95 51 126 70 168 52 195 63 234 55 259 65 309 52 356 39V94H0Z"/>
+        <path opacity=".7" d="M0 68h17V57h17v11h6v-6h11v11h17V56h17v21h19V63h21v7h9v6h17V66h12v3h7v9h14V64h15v9h13V62h8v-6h15v18h13v-8h18v8h8V58h22v11h9v-7h8v-8h15v16h8V56h20v38H0Z"/>
+        <path d="M0 77h26V67h19v13h14V69h20v15h14V73h16v8h34v-7h17v8h38V72h21v10h21V70h13v11h31V71h36v9h12V68h24v26H0Z"/>
+      </g>
+      <path d="M28 94V34m-9 4h18m-14 4h10M138 94V47m-8 5h16m-13 4h10M325 94V33m-9 4h18m-15 5h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M-3 32q14 6 31 6 61 29 110 14 87 32 187-15 15 2 34-9M-3 41q16 4 31 1 56 33 110 14 80 34 187-14 18 1 34-6" fill="none" stroke="currentColor" stroke-width=".85"/>
+      <path d="M30 73h4m3 0h4m23 4h3m6 0h2m23 4h6m45 0h4m51-3h4m4 0h3m32 1h3m42 0h4m6 0h4m32-4h4m5 0h4" stroke="var(--page)" stroke-width="3"/>
+    </symbol>
+  </svg>
+
+  <a class="skip" href="#screen">Skip to content</a>
+  <div id="statusScrim" class="status-scrim" aria-hidden="true"></div>
+  <div id="auth" hidden></div>
+  <div id="backdrop" aria-hidden="true"></div>
+  <main id="screen" tabindex="-1"></main>
+
+  <div id="snacks"></div>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+
+  <div id="dock">
+    <nav class="island float" id="tabs" aria-label="Main">
+      <button type="button" class="tab" data-act="tab" data-tab="library"><svg class="ic" aria-hidden="true"><use href="#i-library"/></svg><span>Library</span></button>
+      <button type="button" class="tab" data-act="tab" data-tab="updates" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span>Updates</span></button>
+      <button type="button" class="tab" data-act="tab" data-tab="foryou"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span>For You</span></button>
+      <button type="button" class="tab" data-act="tab" data-tab="settings" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span>Settings</span></button>
+    </nav>
+    <div class="island float" id="finder">
+      <button type="button" class="tab" id="searchOpen" data-act="searchOpen" aria-label="Search" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="side-label">Search</span></button>
+    </div>
+  </div>
+
+  <!-- Search layer. The field comes first in the code, so Tab and TalkBack go from the field to the best match. -->
+  <div id="search" role="dialog" aria-modal="true" aria-label="Search" hidden>
+    <div class="island float" id="field" role="search">
+      <input id="searchInput" type="text" inputmode="search" enterkeyhint="search" name="search" aria-label="Search your library" placeholder="Title, genre, status…" autocomplete="off" spellcheck="false">
+      <button type="button" class="tab" data-act="searchClose" aria-label="Close search"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="chips" role="group" aria-label="Filter by kind or genre" hidden></div>
+    <div id="snackSlot"></div>
+    <div id="searchSay" class="sr" role="status" aria-live="polite"></div>
+    <div id="results"><div id="hits"></div></div>
+  </div>
+
+  <script type="module" src="start.js"></script>
+</body>
+</html>

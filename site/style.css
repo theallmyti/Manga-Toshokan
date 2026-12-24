@@ -1,0 +1,64 @@
+/* site/style.css: simple, neutral styling for the Manga Toshokan page. Follows the phone's light/dark setting. */
+@font-face { font-family: Inter; src: url("fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --bg: #1c1c1c; --surface: #262626; --line: #3a3a3a; --text: #f2f2f2; --muted: #b0b0b0; --btn: #f2f2f2; --btn-text: #1c1c1c;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #ececec; --surface: #f7f7f7; --line: #d2d2d2; --text: #1a1a1a; --muted: #5c5c5c; --btn: #1a1a1a; --btn-text: #f7f7f7; color-scheme: light; }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 Inter, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-underline-offset: 3px; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
+h1 { font-size: clamp(2rem, 6vw, 3.25rem); letter-spacing: -.02em; }
+h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin-top: 0; }
+h3 { font-size: 1.05rem; }
+p { margin: 0 0 1em; }
+code { font: .85rem/1.5 ui-monospace, Consolas, monospace; word-break: break-all; background: var(--surface); border: 1px solid var(--line); padding: .5em .7em; display: block; border-radius: 10px; }
+
+.top, main, footer { width: min(100% - 2rem, 62rem); margin-inline: auto; }
+.top { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center; justify-content: space-between; padding: 1rem 0; }
+.brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; text-decoration: none; }
+.brand img { border-radius: 9px; }
+.top nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.top nav a { color: var(--muted); text-decoration: none; padding: .4rem 0; min-height: 44px; display: inline-flex; align-items: center; }
+.top nav a:hover, .top nav a:focus-visible { color: var(--text); text-decoration: underline; }
+
+section { padding: 3rem 0; border-top: 1px solid var(--line); }
+.hero { border-top: 0; display: grid; gap: 1rem 2rem; padding-top: 2rem; align-content: start; }
+.lead { font-size: 1.2rem; color: var(--muted); max-width: 36rem; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-bottom: .5rem; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 1.6rem; border-radius: 14px; background: var(--btn); color: var(--btn-text); font-weight: 700; text-decoration: none; }
+.button:active { transform: scale(.98); }
+.meta { color: var(--muted); font-size: .95rem; }
+.note { color: var(--muted); font-size: .9rem; }
+.hero-shot img { width: min(100%, 20rem); border-radius: 28px; border: 1px solid var(--line); }
+
+.cards, .shots, .plain { list-style: none; padding: 0; margin: 0; }
+.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.cards li { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 1.25rem; }
+.cards p { margin: 0; color: var(--muted); }
+
+.sub { color: var(--muted); }
+.shots { display: grid; gap: 2rem 1.25rem; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); }
+.shots img { border-radius: 22px; border: 1px solid var(--line); margin-bottom: .75rem; }
+.shots p { color: var(--muted); font-size: .95rem; margin: 0; }
+
+.steps { padding-left: 1.25rem; }
+.steps li { margin-bottom: .6rem; }
+.plain li { margin-bottom: .4rem; }
+
+details { border-bottom: 1px solid var(--line); padding: .25rem 0; }
+summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; font-weight: 600; }
+details p { color: var(--muted); }
+
+footer { padding: 2rem 0 3rem; color: var(--muted); border-top: 1px solid var(--line); font-size: .95rem; }
+
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; border-radius: 6px; }
+@media (min-width: 52rem) { .hero { grid-template-columns: 1.2fr 1fr; align-items: center; } .hero > * { grid-column: 1; } .hero-shot { grid-column: 2; grid-row: 1 / span 5; justify-self: center; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button:active { transform: none; } }

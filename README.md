@@ -1,64 +1,48 @@
 # Manga-Toshokan
-A lightweight manga tracking and library web app with an Android APK version, built using vanilla JavaScript and Capacitor.
+A lightweight manga tracking and library web app with an Android APK version, built using vanilla JavaScript, Supabase, and Capacitor.
 
+## Features
+- Track manga reading progress (`+1`, `Set`, `Done`, edit, and custom status tags)
+- User accounts and cloud library sync via Supabase
+- Automated MangaDex chapter update checks and cover lookups via GitHub Actions
+- Works as a Web App and as a native Android APK (Android 6+ / `minSdk 23`)
+- Fast, minimal mobile-friendly UI
 
-📚 Manga Tracker Cloud:
-- Manga Tracker Cloud is a lightweight web-based manga tracking and library app designed for simple, fast, and distraction-free use.
-- It helps users track the manga they read, organize their collection, and access it from anywhere with an internet connection – now also available as an Android APK.
+## Tech Stack
+- HTML, CSS, Vanilla JavaScript (`www/`)
+- Supabase (Auth + Postgres with RLS)
+- Capacitor 7 (`android/`) for the Android APK
+- Python + GitHub Actions (`scripts/`, `.github/workflows/`)
 
-✨ Features:
-- Track your manga reading progress
-- Clean and minimal UI (no clutter)
-- Works as a Web App and Android APK
-- Offline support using Service Worker
-- Fast loading and responsive on mobile
-- Local data storage for progress tracking
+## Android APK
 
-📱 Android APK Version:
-- This project has been converted into an Android app using Capacitor.
+### Download
+Download the latest signed APK from the GitHub **Releases** section (or build it yourself below).
+- Requires **Android 6.0 or higher** (`minSdk 23`).
+- Enable **Install from unknown sources** if prompted by Android.
+- If you are upgrading from an older debug-signed APK to a release-signed APK, uninstall the old APK once first (your library data stays safe in Supabase).
 
-Installation:
+### Build from Source
+From a fresh clone:
 
-Download the APK from the Releases section (or build it yourself).
-Install it on any Android device (Android 7+ recommended).
-Enable “Install from unknown sources” if needed.
-
-🛠️ Tech Stack:
-- HTML
-- CSS
-- JavaScript
-- Service Worker (PWA)
-- Capacitor (for APK conversion)
-
-Android Studio:
-🔧 How to build the APK version
-
-If you want to build it yourself:
-
-npm install @capacitor/core @capacitor/cli
-npx cap init MangaTracker com.yourname.mangatracker
-npm install @capacitor/android
-npx cap add android
-npx cap_sync
+```bash
+npm install
+npx cap sync android
 npx cap open android
+```
 
+Then build the APK inside Android Studio (or run `./gradlew assembleDebug` inside `android/`).
 
-Then build the APK inside Android Studio.
+You can also use the npm helper scripts:
+- `npm run sync` — runs `npx cap sync android`
+- `npm run open` — runs `npx cap open android`
+- `npm run version:check` — validates `www/version.json`
 
+## Releasing
+See [docs/RELEASING.md](docs/RELEASING.md) for keystore setup, GitHub Actions release signing, version bumping, and updating `app_versions` in Supabase.
 
-🎯 Future Plans:
-- User accounts and cloud sync
-- Offline manga downloads
-- Favorite and tagging system
-- Improved mobile UI/UX
+## Author
+Developed by Aditya Prasad.
 
-👨‍💻 Author
-
-Developed by: Aditya Prasad
-Project Type: Personal / Learning / Experimental
-Status: Ongoing
-
-🏴 License
-
+## License
 This project is open-source and free to use for learning and personal projects.
-Credit is appreciated but not mandatory.

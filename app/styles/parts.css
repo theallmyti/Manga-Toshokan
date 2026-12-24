@@ -1,0 +1,463 @@
+/* parts.css: shared surfaces, cards, forms, rows, panels, snacks, bottom islands, status menu, skeleton. */
+
+/* Materials. The card blur is only needed when a picture is behind it. */
+.surface { background: var(--surface); border-radius: var(--r-out); padding: var(--gap); box-shadow: inset 0 1px 0 var(--rim); }
+[data-theme="light"] .surface { box-shadow: inset 0 1px 0 var(--rim), 0 6px 16px rgba(0, 0, 0, .08); }
+[data-bg="photo"] .surface { -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.float {
+  background: var(--float);
+  border-radius: var(--r-out);
+  padding: var(--gap);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: inset 0 1px 0 var(--rim), 0 10px 24px var(--shade);
+}
+
+/* Soft neutral shade behind text on the page. It lies behind ALL content (only the picture is below it),
+   so it can never dim a card, a title or a button. The border image reaches past both sides of the
+   window without making the page wider. No blur: blur has a border. */
+.veil { position: relative; }
+.veil::before, .head::before, #screen::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  border-image-slice: 0 fill;
+  border-image-outset: 0 100vw;
+}
+.veil::before {
+  top: -64px;
+  bottom: -64px;
+  border-image-source: linear-gradient(
+    rgb(var(--rgb) / 0), rgb(var(--rgb) / .03) 8px, rgb(var(--rgb) / .14) 20px, rgb(var(--rgb) / .42) 36px, rgb(var(--rgb) / .72) 50px, rgb(var(--rgb) / .88) 62px,
+    rgb(var(--rgb) / .88) calc(100% - 62px), rgb(var(--rgb) / .72) calc(100% - 50px), rgb(var(--rgb) / .42) calc(100% - 36px), rgb(var(--rgb) / .14) calc(100% - 20px), rgb(var(--rgb) / .03) calc(100% - 8px), rgb(var(--rgb) / 0));
+}
+
+/* Top of the page, at rest: a shade behind the title and behind all content, for a picture background. */
+#screen::before {
+  top: -160px;  /* reaches above the page, so pulling the page down to refresh never shows its top edge */
+  height: calc(430px + var(--safe-t));
+  border-image-source: linear-gradient(
+    rgb(var(--rgb) / .9), rgb(var(--rgb) / .88) calc(100% - 174px), rgb(var(--rgb) / .82) calc(100% - 150px), rgb(var(--rgb) / .7) calc(100% - 126px), rgb(var(--rgb) / .54) calc(100% - 102px),
+    rgb(var(--rgb) / .37) calc(100% - 78px), rgb(var(--rgb) / .21) calc(100% - 54px), rgb(var(--rgb) / .09) calc(100% - 32px), rgb(var(--rgb) / .02) calc(100% - 12px), rgb(var(--rgb) / 0));
+}
+/* Screen header: the same on every screen. Its shade appears as soon as content scrolls under it.
+   The shade is inside the header's own layer, below the title and the buttons. */
+.head { position: sticky; top: var(--notice-space, 0px); z-index: 8; display: flex; align-items: center; gap: var(--gap); min-height: 72px; padding: calc(16px + var(--safe-t)) 4px 12px; }
+.head::before {
+  top: 0;
+  bottom: -24px;
+  opacity: var(--melt, 0);
+  border-image-source: linear-gradient(
+    var(--page) calc(100% - 24px), rgb(var(--rgb) / .78) calc(100% - 16px),
+    rgb(var(--rgb) / .28) calc(100% - 8px), rgb(var(--rgb) / 0));
+}
+.head h1 { flex: 1; min-width: 0; }
+.notice { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); margin: 0 4px 12px; }
+.notice p { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+/* Parts: every pressable block is one of these two. */
+.part, .solid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: var(--r-in);
+  background: var(--tile);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.solid { background: var(--solid); color: var(--on-solid); }
+.icon-only { flex: none; width: 48px; min-height: 48px; padding: 0; }
+.head .icon-only { background: var(--float); box-shadow: inset 0 1px 0 var(--rim); }
+.head .icon-only:focus-visible { box-shadow: 0 0 0 2px var(--page); }
+.part:active, .solid:active, .tab:active, .row:active, .line:active, .status:active, .news:active, .who:active, .setting-title:active { transition-duration: 0s; }
+.part:active, .solid:active, .tab:active, .row:active, .line:active, .status:active, .news:active { transform: scale(.96); }
+.part:active, .head .icon-only:active { background: var(--tile-hover); }
+.solid:active { opacity: .88; }
+.line:active, .row:active, .who:active, .setting-title:active { transform: scale(.985); background: var(--tile-hover); }
+.row[aria-pressed="true"]:active { background: var(--solid); opacity: .88; }
+@media (hover: hover) and (pointer: fine) {
+  .part:hover, .row:hover, button.line:hover { background: var(--tile-hover); }
+  .row[aria-pressed="true"]:hover { background: var(--solid); opacity: .9; }
+  .solid:hover { opacity: .9; }
+  .status:hover, button.news:hover { text-decoration: underline; text-underline-offset: .25em; }
+}
+
+/* Series card: the book stands on a shelf of four tiles. */
+.list { display: grid; align-content: start; gap: 16px; }
+.list > .card {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 322px;
+}
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(104px, calc(56vw - 72px), 176px) minmax(0, 1fr);
+  column-gap: 28px;
+  row-gap: var(--gap);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.card:has(.open:active) { transform: scale(.985); }
+/* Title link: 14px of invisible padding above and below makes even one line at least 48px tall.
+   The negative margin gives that space back, so nothing moves on screen. */
+.title { display: flow-root; }
+.open { display: block; min-height: 48px; padding-block: 14px; margin-block: -14px; outline: none; }
+.open::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--r-out); }
+.open:focus-visible { outline: none; box-shadow: none; }
+.open:focus-visible::after { outline: 3px solid var(--fg); outline-offset: -3px; box-shadow: inset 0 0 0 2px var(--page); }
+
+/* Book: unread chapters peek out behind the cover as 0 to 3 page edges. */
+.book { position: relative; aspect-ratio: 2 / 3; align-self: start; }
+.cover { position: relative; width: 100%; height: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--r-in); box-shadow: 0 8px 18px var(--shade); }
+.leaf { position: absolute; border-radius: var(--r-in); transition: transform var(--dur-slow) var(--ease-out); }
+.leaf:nth-child(1) { inset: 12px 0; background: var(--leaf-3); }
+.leaf:nth-child(2) { inset: 8px 0; background: var(--leaf-2); }
+.leaf:nth-child(3) { inset: 4px 0; background: var(--leaf-1); }
+.book[data-n="1"] .leaf:nth-child(3), .book[data-n="2"] .leaf:nth-child(3), .book[data-n="3"] .leaf:nth-child(3) { transform: translateX(5px); }
+.book[data-n="2"] .leaf:nth-child(2), .book[data-n="3"] .leaf:nth-child(2) { transform: translateX(10px); }
+.book[data-n="3"] .leaf:nth-child(1) { transform: translateX(15px); }
+.dead { display: grid; place-content: center; justify-items: center; gap: 12px; padding: 16px; background: var(--page); color: var(--fg); text-align: center; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; overflow: hidden; }
+
+.info { display: flex; flex-direction: column; min-width: 0; padding: 6px 6px 0 0; }
+.title { font-size: 1.1875rem; font-weight: 700; line-height: 1.24; letter-spacing: -.012em; text-wrap: pretty; }
+.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.read { margin-top: 4px; font-size: clamp(.875rem, 3.85vw, 1rem); letter-spacing: -.01em; color: var(--muted); font-variant-numeric: tabular-nums slashed-zero; overflow-wrap: anywhere; }
+.read b { display: inline-block; color: var(--fg); font-weight: 700; }
+.status { position: relative; z-index: 2; display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; margin-top: 4px; font-weight: 600; font-size: .9375rem; overflow-wrap: break-word; transform-origin: left; transition: transform var(--dur-fast) var(--ease-out); }
+.status > span { min-width: 0; }
+.news-slot { margin-top: auto; padding-top: 8px; }
+/* State on the left, "Ch. N" on the right; the number moves below only when the line is full. */
+.news { position: relative; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: space-between; gap: 0 8px; width: 100%; min-width: 0; min-height: 48px; line-height: 1.3; font-size: .875rem; font-variant-numeric: tabular-nums slashed-zero; overflow-wrap: anywhere; }
+.nowrap, .news > .muted:not(.check-reason) { white-space: nowrap; }
+.news .check-reason { flex-basis: 100%; margin-block-start: 2px; text-align: start; }
+button.news { z-index: 2; transition: transform var(--dur-fast) var(--ease-out); transform-origin: left; }
+.news strong { font-size: clamp(.9375rem, 3.65vw, 1.0625rem); font-weight: 700; letter-spacing: -.02em; overflow-wrap: normal; }
+.news .ic { margin-inline-end: 2px; }
+.news .plain { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 600; color: var(--muted); }
+.news, .status { border-radius: 10px; }
+
+.tiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.6em), 1fr)); gap: var(--gap); }
+.tiles.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5em), 1fr)); }
+.tiles .part, .tiles .solid { position: relative; z-index: 2; min-height: 60px; padding: 8px 6px; overflow-wrap: normal; word-break: normal; white-space: nowrap; }
+.tile { flex-direction: column; gap: 3px; font-size: .875rem; font-weight: 600; line-height: 1.2; }
+.plus { font-size: 1.375rem; font-weight: 700; letter-spacing: -.02em; }
+
+/* Form fields */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+/* Two equal choices side by side: same size, same text box, no stray sibling margin. Stacked when narrow or when text is large. */
+.choice-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.choice-pair > .part, .choice-pair > .solid, .pfoot .choice-pair > .part + .part, .pfoot .choice-pair > .solid + .solid { margin: 0; width: 100%; min-height: 52px; padding: 8px 10px; font-size: 1rem; line-height: 1.25; background: var(--tile); color: inherit; }
+@media (max-width: 359px) { .choice-pair { grid-template-columns: 1fr; } }
+.stack { display: grid; gap: var(--gap); }
+.field { display: grid; gap: 6px; min-width: 0; align-content: start; padding-bottom: 16px; }
+.field label, .field .label { padding: 0; font-weight: 700; font-size: .9375rem; }
+.input, .choice {
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--r-in);
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.input:focus-visible, .choice:focus-visible { box-shadow: inset 0 0 0 1.5px var(--line), 0 0 0 2px var(--page); }
+.choice { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.choice span { min-width: 0; overflow-wrap: anywhere; }
+.choice .ic:last-child { margin-inline-start: auto; }
+.input.big { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums slashed-zero; }
+.input::placeholder, #searchInput::placeholder { color: var(--muted); opacity: 1; }
+.hint { padding: 0; font-size: .9375rem; color: var(--muted); }
+.hint:empty { display: none; }
+.error { display: flex; gap: 6px; align-items: flex-start; padding: 0; font-weight: 600; font-size: .9375rem; }
+.error .ic { margin-top: 2px; }
+
+/* Rows: filled ones for choices, plain lines for lists. */
+.row, .line { display: flex; align-items: center; gap: 12px; width: 100%; border-radius: var(--r-in); transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.row { min-height: 52px; padding: 8px var(--inset); background: var(--tile); font-weight: 600; }
+.line { min-height: 64px; padding: 8px var(--inset); }
+.line .part { flex: none; }
+.notice .part { flex: none; white-space: nowrap; }
+.row .end { margin-inline-start: auto; text-align: end; color: var(--muted); font-variant-numeric: tabular-nums slashed-zero; }
+.row[aria-pressed="true"] { background: var(--solid); color: var(--on-solid); }
+.grow-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.line strong { display: block; font-weight: 700; line-height: 1.25; }
+.row small, .line small { display: block; font-size: .875rem; font-weight: 400; line-height: 1.35; color: var(--muted); font-variant-numeric: tabular-nums slashed-zero; }
+.mini { width: 48px; height: 72px; aspect-ratio: 2 / 3; border-radius: 10px; flex: none; object-fit: cover; }
+.mini.dead { padding: 0; background: var(--well); }
+.seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.4em, 1fr)); gap: var(--gap); }
+.seg.five { grid-template-columns: repeat(auto-fit, minmax(max(4.4em, 56px), 1fr)); }
+.seg.five .row { padding-inline: 4px; font-size: .875rem; letter-spacing: -.01em; white-space: normal; }
+.phead .icon-only { touch-action: manipulation; }
+.seg .row { justify-content: center; padding-inline: 4px; text-align: center; overflow-wrap: anywhere; line-height: 1.2; }
+
+/* ---------- Panel: the one component for Updates, Settings, Add, Edit and every menu ----------
+   panel.js sets --p: 0 is partial, 1 is the full page. The skin grows to the screen edges while the
+   content keeps its width, so nothing inside moves sideways. */
+.panel { position: fixed; z-index: 40; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--fg); overflow: clip; }
+.panel::backdrop { background: none; }
+.scrim { position: absolute; inset: 0; background: var(--scrim); transition: opacity var(--dur-normal) var(--ease-out); touch-action: none; }
+.panel.dragging .scrim { transition: none; }
+.box {
+  --p: 0;
+  --status: max(var(--safe-t), 24px);  /* room for the phone's status bar on the full page; some phones report 0 */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--kb);
+  max-width: 536px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--status) * var(--p)) calc(24px + var(--safe-r)) calc(24px + var(--safe-b)) calc(24px + var(--safe-l));
+  isolation: isolate;
+}
+.typing .box { padding-bottom: 24px; }
+.skin {
+  --m: calc(8px * (1 - var(--p)));
+  position: absolute;
+  z-index: -1;
+  inset: 0 var(--m) var(--m);
+  border-radius: calc(var(--r-panel) * (1 - var(--p)));
+  background: var(--sheet);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: inset 0 1px 0 var(--rim), 0 16px 40px var(--shade);
+  overflow: hidden;
+}
+.skin::after { content: ""; position: absolute; inset: 0; background: var(--page); opacity: calc(.85 * var(--p)); }
+/* The whole box fades as one piece (skin and contents together), so nothing shows through mid-fade. */
+.box { transition: opacity var(--dur-normal) var(--ease-out); }
+.faded .box { opacity: 0; }
+.faded .scrim { opacity: 0 !important; }
+.closing { pointer-events: none; }
+.closing .box { pointer-events: auto; }
+.closing.faded .box { pointer-events: none; }
+.handle { position: absolute; z-index: 1; top: calc(var(--status) * var(--p)); left: 50%; width: 96px; height: 48px; margin-left: -48px; border-radius: var(--r-in); touch-action: none; }
+.handle i { position: absolute; top: 10px; left: 28px; width: 40px; height: 5px; border-radius: 3px; background: var(--fg); opacity: .62; }
+.handle:focus-visible { outline-offset: -6px; box-shadow: none; }
+.handle[aria-hidden] { pointer-events: none; }
+.phead { flex: none; display: flex; align-items: center; gap: var(--gap); padding: 26px 0 8px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.phead h2 { flex: 1; min-width: 0; padding-inline-start: 0; font-size: 1.375rem; font-weight: 700; line-height: 1.2; letter-spacing: -.018em; }
+.pbody { flex: 1 1 auto; min-height: 0; margin-inline: -8px; padding: 4px 8px; overflow-y: auto; overscroll-behavior: contain; scroll-padding: 12px; }
+.measuring .pbody { flex: none; overflow: visible; }
+.grow, .shrink { display: flow-root; flex: none; }
+.moving .grow, .moving .shrink { overflow: hidden; }
+.pexpand > div { padding-top: 8px; }
+.pexpand .part { width: 100%; font-size: .875rem; }
+.pexpand .part span { min-width: 0; overflow-wrap: break-word; }
+.pfoot > div { padding-top: 12px; }
+.pfoot .solid { width: 100%; }
+.pfoot .solid + .part, .pfoot .part + .part { margin-top: 12px; }
+.tight .phead { padding: 18px 0 4px; }
+.tight .pexpand > div { padding-top: 4px; }
+.tight .pexpand .part { min-height: 48px; }
+
+/* Clip the moving scrollport above the docked actions without resizing either layer. */
+.panel .pclip { position: relative; flex: 1 1 auto; min-height: 0; margin-inline: -8px; overflow: clip; }
+.panel .pclip > .pbody { position: absolute; inset: 0; margin-inline: 0; }
+.panel.measuring .pclip { flex: none; overflow: visible; }
+.panel.measuring .pclip > .pbody { position: static; }
+.panel .pactions { display: grid; flex: none; min-width: 0; }
+.panel .pactions > :is(.shrink, .grow) { grid-area: 1 / 1; }
+.panel.moving { clip-path: inset(0 0 var(--kb)); }
+.panel.moving .box { will-change: transform; }
+.panel.moving:not(.faded) .scrim { transition: none; }
+.panel.moving :is(.grow, .shrink) { transition: none; }
+.panel.moving .skin { --p: var(--panel-skin); }
+.panel.moving .skin::after { opacity: calc(.85 * var(--panel-progress)); }
+.panel.moving-full .box { --panel-top: calc(var(--status) * (1 - var(--panel-progress))); }
+.panel.moving-full :is(.handle, .phead, .pclip) { translate: 0 calc(-1 * var(--panel-top)); }
+.panel.moving-full .pbody { translate: 0 calc(var(--panel-top) - var(--panel-floor)); overflow-anchor: none; }
+.panel.moving-full .pcontent { translate: 0 calc(var(--panel-floor) - var(--panel-top)); }
+.panel.moving-full .pactions { translate: 0 calc(-1 * var(--panel-floor)); }
+@media (prefers-reduced-motion: reduce) {
+  .panel .box, .panel .scrim { transition: opacity 150ms var(--ease-out) !important; }
+}
+
+.text { padding: 0 0 16px; overflow-wrap: anywhere; }
+.text ul { margin: 8px 0 0; padding-inline-start: 20px; }
+.grp { padding: 4px 0 20px; }
+.grp h3 { padding: 0 4px 8px; font-size: 1rem; font-weight: 700; }
+.grp .hint { padding-top: 8px; }
+.grp .field { padding-bottom: 0; }
+.step { display: grid; grid-template-columns: 1fr 48px 4.5em 48px; align-items: center; gap: var(--gap); padding-top: 8px; font-weight: 600; }
+.step b { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums slashed-zero; }
+.step .part { min-height: 48px; padding: 0; }
+.step > span { padding-inline-start: 0; }
+
+/* Messages */
+body:has(> #snacks:not(:empty))::before { content: ""; position: fixed; z-index: 9; inset: 0 0 auto; height: calc(var(--safe-t) + var(--notice-space, 0px)); background: var(--page); opacity: var(--melt, 0); }
+#snacks { position: fixed; z-index: 15; inset: var(--safe-t) max(var(--edge), var(--safe-r)) auto max(var(--edge), var(--safe-l)); max-width: 460px; max-height: min(180px, 32dvh); margin-inline: auto; display: grid; gap: var(--gap); overflow-y: auto; overscroll-behavior: contain; }
+#snacks:empty { display: none; }
+html:has(dialog.panel[open]:not(.closing)) :is(#snacks, .snack-guard) { visibility: hidden; }
+.snack-guard { position: fixed; z-index: 14; pointer-events: auto; touch-action: none; }
+.snack { display: flex; align-items: center; gap: var(--gap); min-width: 0; min-height: 64px; padding-inline-start: var(--inset); font-weight: 600; line-height: 1.3; transition: opacity var(--dur-normal) var(--ease-out), transform var(--dur-normal) var(--ease-out); background: var(--sheet); }
+@starting-style { .snack { opacity: 0; transform: translateY(12px); } }
+.snack .grow-text { font-variant-numeric: tabular-nums slashed-zero; }
+/* Slide a notice sideways to remove it: it follows the finger with no lag, then glides out or springs back. */
+.snack { touch-action: pan-y; }
+.snack.swiping { transition: none; }
+.snack.leaving { transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out); pointer-events: none; }
+.snack .part { flex: none; min-height: 48px; padding: 4px 14px; font-variant-numeric: tabular-nums slashed-zero; }
+.snack.ask { flex-wrap: wrap; padding-inline-start: 8px; }
+.snack.ask .grow-text { flex: 100 1 170px; padding: 4px 0 4px 8px; }
+.snack small { display: block; font-size: .875rem; font-weight: 400; color: var(--muted); }
+/* The two answers always stay together, on one line. */
+.acts { flex: 1 0 auto; display: flex; gap: var(--gap); }
+.acts .part, .acts .solid { flex: 1 0 auto; min-width: 60px; min-height: 48px; white-space: nowrap; overflow-wrap: normal; }
+
+/* Islands */
+#dock { position: fixed; z-index: 12; left: max(var(--edge), var(--safe-l)); right: max(var(--edge), var(--safe-r)); bottom: calc(12px + var(--safe-b)); display: flex; gap: var(--gap); max-width: 520px; margin: 0 auto; }
+#tabs { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 56px; padding: 4px 2px; border-radius: var(--r-in); font-size: .75rem; font-weight: 600; line-height: 1.15; text-align: center; overflow-wrap: normal; transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.tab span { max-width: 100%; font-size: clamp(11px, 1em, 13.5px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab[aria-current] { background: var(--well); font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--line); }
+.tab[aria-current] .ic { fill: currentColor; fill-opacity: .3; stroke-width: 2.1; }
+#finder .tab { width: 56px; flex: none; }
+/* Set by fitTabs: labels are hidden from sight only, so each tab keeps its name. */
+#tabs.icons-only .tab { position: relative; }
+#tabs.icons-only .tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.side-label { display: none; }
+
+/* Glass lens. In Chromium web views the dock bends what is behind its edges like a thick pane. ui/glass.js
+   measures each island, makes its filter, and sets --lens and html[data-lens]. The fill is a little clearer so the
+   bend shows; solid surfaces, reduced transparency and high contrast put the solid fill back (--float-lens: initial). */
+html[data-lens][data-bar="floating"] #dock .island {
+  --dock-lens: var(--lens);
+  background: var(--float-lens, var(--float));
+  -webkit-backdrop-filter: blur(1.5px) var(--dock-lens,) saturate(1.4);
+  backdrop-filter: blur(1.5px) var(--dock-lens,) saturate(1.4);
+}
+
+/* An empty filter slot skips the SVG lens while retaining the same blur and fill. */
+html.is-scrolling[data-lens][data-bar="floating"] #dock .island { --dock-lens: initial; }
+
+@media (prefers-contrast: more) {
+  html[data-lens][data-bar="floating"] #dock .island { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Attached bar, the other choice in Settings */
+[data-bar="attached"] #dock { left: 0; right: 0; bottom: 0; gap: 0; max-width: 640px; padding: 0 var(--safe-r) var(--safe-b) var(--safe-l); border-radius: var(--r-out) var(--r-out) 0 0; background: var(--float); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 1px 0 var(--rim), 0 -6px 20px var(--shade); }
+[data-bar="attached"] #dock .island { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+
+/* Status menu, next to its label */
+#menu { position: fixed; z-index: 45; width: 224px; background: var(--sheet); display: grid; gap: var(--gap); transition: opacity var(--dur-normal) var(--ease-out), transform var(--dur-normal) var(--ease-out); max-height: calc(100dvh - 16px); overflow-y: auto; }
+#menu .row[aria-checked="true"] { background: var(--solid); color: var(--on-solid); }
+@starting-style { #menu { opacity: 0; transform: scale(.95); } }
+#menuGuard { position: fixed; inset: 0; z-index: 44; }
+
+/* Skeleton, shaped like a real card */
+.bone { display: block; border-radius: 10px; background: var(--tile); }
+.bone.cover { border-radius: var(--r-in); }
+.skel .bone.cover { box-shadow: none; }
+img.cover.bone, img.mini.bone { background: linear-gradient(var(--tile), var(--tile)), var(--page); }
+
+/* Solid surfaces (Settings toggle or reduced transparency): no backdrop blur anywhere. */
+[data-surface="solid"] .surface,
+[data-surface="solid"] .float,
+[data-surface="solid"] .skin,
+[data-surface="solid"] .head .icon-only,
+[data-surface="solid"] #dock,
+[data-surface="solid"] #dock .island,
+[data-surface="solid"] #search,
+[data-surface="solid"] .snack {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .surface, .float, .skin, .head .icon-only, #dock, #dock .island, #search, .snack {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .surface, .float, .skin, .part, .row, .tab[aria-current] {
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+}
+.bone.t { height: 60px; border-radius: var(--r-in); }
+.bone.btn { height: 52px; border-radius: var(--r-in); }
+.skel .info { gap: 12px; padding-top: 10px; }
+.skel .bone { animation: breathe 1.6s ease-in-out infinite alternate; }
+@keyframes breathe { to { opacity: .5; } }
+
+/* Glass on every element. Panels that float get real blur (above). Everything else, cards and buttons and rows, gets the
+   cheap version: a soft light on the top edge and a hairline rim, no blur, so a long list still scrolls smoothly. */
+.float, .skin, .head .icon-only { background-image: var(--sheen); }
+.surface { box-shadow: inset 0 1px 0 var(--rim), inset 0 0 0 1px var(--hair); }
+[data-theme="light"] .surface { box-shadow: inset 0 1px 0 var(--rim), inset 0 0 0 1px var(--hair), 0 6px 16px rgba(0, 0, 0, .08); }
+.float { box-shadow: inset 0 1px 0 var(--rim), inset 0 0 0 1px var(--hair), 0 10px 24px var(--shade); }
+.skin { box-shadow: inset 0 1px 0 var(--rim), inset 0 0 0 1px var(--hair), 0 16px 40px var(--shade); }
+.part, .row { box-shadow: inset 0 1px 0 var(--hair); }
+.head .icon-only { box-shadow: inset 0 1px 0 var(--rim), inset 0 0 0 1px var(--hair); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+html[data-lens][data-bar="floating"] #dock .island { background-image: var(--sheen); }
+
+/* Moving glass pill under the selected tab. ui/scrub.js drives transform via one rAF spring loop. */
+#tabs, #finder { position: relative; touch-action: none; -webkit-user-select: none; user-select: none; }
+.pill {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 0; pointer-events: none; opacity: 0;
+  border-radius: var(--r-in);
+  background: var(--tile); background-image: var(--sheen);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 0 0 1px var(--hair), 0 4px 12px var(--shade);
+  transform-origin: 0 0;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+html[data-pill] .pill { opacity: 1; }
+.pill.drag { box-shadow: inset 0 1px 0 var(--rim), inset 0 0 0 1px var(--hair), 0 8px 20px var(--shade); }
+html[data-pill] #tabs .tab { position: relative; z-index: 1; }
+html[data-pill] .tab[aria-current] { background: none; }
+#tabs.scrubbing .tab { transition: transform var(--dur-fast) var(--ease-out); }
+#tabs.scrubbing .tab:active { transform: none; }
+#tabs.scrubbing .tab.hot { transform: scale(1.08); }
+[data-surface="solid"] .pill,
+[data-surface="solid"] .pill.drag {
+  background-image: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .pill, .pill.drag {
+    background-image: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .pill, .pill.drag { background-image: none; box-shadow: inset 0 0 0 1.5px var(--line); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill { will-change: auto; transition: opacity var(--dur-fast) var(--ease-out); }
+  .pill.fade { opacity: .25; }
+  #tabs.scrubbing .tab { transition: none; }
+  #tabs.scrubbing .tab.hot { transform: none; }
+}
+
+/* App update popup: a real progress bar. The fill is scaled, not resized, so it moves on the compositor. */
+.upd { display: grid; gap: 12px; padding: 4px 0 8px; }
+.upd-say { font-weight: 600; line-height: 1.35; }
+.upd .bar { height: 12px; border-radius: 999px; background: var(--tile); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
+.upd .bar i { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--solid); transform-origin: left center; transform: scaleX(var(--p, 0)); transition: transform .3s linear; }
+.upd .bar.busy i { width: 40%; transform: none; animation: slide 1.1s ease-in-out infinite alternate; }
+.upd .bar.failed i { transform: scaleX(0); }
+.upd-pct { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums slashed-zero; }
+@keyframes slide { from { transform: translateX(0); } to { transform: translateX(150%); } }
+@media (prefers-reduced-motion: reduce) { .upd .bar i { transition: none; } .upd .bar.busy i { animation: none; width: 100%; opacity: .5; } }
+
+/* Updates: "No new chapter in a while" rows. */
+.stall { display: grid; gap: 8px; padding: 8px 0; }
+.stall strong { display: block; font-weight: 700; line-height: 1.25; }
+.stall small { display: block; color: var(--muted); }
+.stall .pair { display: flex; gap: 8px; justify-content: flex-end; }

@@ -1,0 +1,151 @@
+/* tokens.css: design tokens for spacing, radii, typography, safe areas, and dark/light themes.
+   All colour on screen comes from the covers and the user's own background picture. */
+
+@font-face { font-family: Inter; src: url("../fonts/inter-latin.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }
+
+:root {
+  --gap: 8px;
+  --r-in: 18px;
+  --r-out: calc(var(--r-in) + var(--gap));
+  --r-panel: calc(var(--r-in) + 16px);
+  --edge: 12px;
+  --inset: 16px;  /* where text starts inside a tinted row, card or input; text outside a box starts on the box edge */
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease: var(--ease-out);
+  --dur-fast: 150ms;
+  --dur-normal: 220ms;
+  --dur-slow: 320ms;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --safe-area-inset-top: 0px;
+  --safe-area-inset-right: 0px;
+  --safe-area-inset-bottom: 0px;
+  --safe-area-inset-left: 0px;
+  --safe-t: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --safe-r: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+  --safe-b: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --safe-l: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+  --kb: 0px;  /* keyboard height, set by platform/keyboard.js */
+  --vt: 0px;  /* how far the visible area is pushed down, set by platform/keyboard.js */
+}
+
+/* Dark: cards are quiet nooks cut into the page, floating parts are lighter glass. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #222222;
+  --rgb: 34 34 34;        /* shade behind text on the page */
+  --card-rgb: 14 14 14;   /* shade behind text inside a card */
+  --calm: rgba(34, 34, 34, .35);
+  --fg: #ffffff;
+  --muted: #d6d6d6;
+  --solid: #ffffff;
+  --on-solid: #161616;
+  --surface: rgba(0, 0, 0, .58);
+  --float: rgba(44, 44, 44, .8);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, 0) 55%);  /* light catching the top of glass: white only, no tint */
+  --hair: rgba(255, 255, 255, .09);
+  --float-lens: rgba(44, 44, 44, .62);   /* the dock when it bends what is behind it (ui/glass.js) */
+  --sheet: rgba(44, 44, 44, .86);
+  --layer: rgba(34, 34, 34, .9);
+  --tile: rgba(255, 255, 255, .14);
+  --tile-hover: rgba(255, 255, 255, .2);
+  --well: rgba(0, 0, 0, .42);
+  --line: rgba(255, 255, 255, .6);
+  --rim: rgba(255, 255, 255, .1);
+  --shade: rgba(0, 0, 0, .45);
+  --scrim: rgba(0, 0, 0, .5);
+  --leaf-1: #ececec;
+  --leaf-2: #b8b8b8;
+  --leaf-3: #868686;
+}
+
+/* Light: white glass on a soft grey page, lit from above. */
+[data-theme="light"] {
+  color-scheme: light;
+  --page: #e4e4e4;
+  --rgb: 228 228 228;
+  --card-rgb: 248 248 248;
+  --calm: rgba(228, 228, 228, .35);
+  --fg: #161616;
+  --muted: #404040;
+  --solid: #1c1c1c;
+  --on-solid: #ffffff;
+  --surface: rgba(255, 255, 255, .72);
+  --float: rgba(255, 255, 255, .74);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 55%);
+  --hair: rgba(0, 0, 0, .07);
+  --float-lens: rgba(255, 255, 255, .6);
+  --sheet: rgba(255, 255, 255, .88);
+  --layer: rgba(228, 228, 228, .9);
+  --tile: rgba(0, 0, 0, .08);
+  --tile-hover: rgba(0, 0, 0, .13);
+  --well: rgba(0, 0, 0, .1);
+  --line: rgba(0, 0, 0, .55);
+  --rim: rgba(255, 255, 255, .9);
+  --shade: rgba(0, 0, 0, .16);
+  --scrim: rgba(0, 0, 0, .34);
+  --leaf-1: #cccccc;
+  --leaf-2: #acacac;
+  --leaf-3: #8c8c8c;
+}
+
+/* Solid surface opt-in (Settings) or OS reduced-transparency fallback, and missing backdrop blur */
+[data-theme="dark"][data-surface="solid"] { --float-lens: initial; --float: #2c2c2c; --sheet: #2c2c2c; --surface: #151515; --layer: #222222; }
+[data-theme="light"][data-surface="solid"] { --float-lens: initial; --float: #fafafa; --sheet: #fafafa; --surface: #f8f8f8; --layer: #e4e4e4; }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-theme="dark"] { --float-lens: initial; --float: #2c2c2c; --sheet: #2c2c2c; --surface: #151515; --layer: #222222; }
+  [data-theme="light"] { --float-lens: initial; --float: #fafafa; --sheet: #fafafa; --surface: #f8f8f8; --layer: #e4e4e4; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="dark"] { --float-lens: initial; --float: #2c2c2c; --sheet: #2c2c2c; --surface: #151515; --layer: #222222; }
+  [data-theme="light"] { --float-lens: initial; --float: #fafafa; --sheet: #fafafa; --surface: #f8f8f8; --layer: #e4e4e4; }
+}
+@media (prefers-contrast: more) {
+  [data-theme="dark"] {
+    --page: #000000;
+    --rgb: 0 0 0;
+    --card-rgb: 0 0 0;
+    --fg: #ffffff;
+    --muted: #f2f2f2;
+    --solid: #ffffff;
+    --on-solid: #000000;
+    --surface: #121212;
+    --float: #1a1a1a;
+    --float-lens: initial;
+    --sheet: #141414;
+    --layer: #000000;
+    --tile: #262626;
+    --tile-hover: #383838;
+    --well: #202020;
+    --line: #ffffff;
+    --rim: rgba(255, 255, 255, .75);
+    --scrim: rgba(0, 0, 0, .78);
+  }
+  [data-theme="light"] {
+    --page: #ffffff;
+    --rgb: 255 255 255;
+    --card-rgb: 255 255 255;
+    --fg: #000000;
+    --muted: #1a1a1a;
+    --solid: #000000;
+    --on-solid: #ffffff;
+    --surface: #ffffff;
+    --float: #ffffff; --float-lens: initial;
+    --sheet: #ffffff;
+    --layer: #ffffff;
+    --tile: #ededed;
+    --tile-hover: #dcdcdc;
+    --well: #e5e5e5;
+    --line: #000000;
+    --rim: rgba(0, 0, 0, .65);
+    --scrim: rgba(0, 0, 0, .6);
+  }
+}
+
+/* Glass off: solid surfaces, no backdrop blur, reduced transparency, high contrast. Later and as specific, so these win. */
+[data-theme][data-surface="solid"] { --sheen: none; --hair: transparent; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-theme] { --sheen: none; --hair: transparent; }
+}
+@media (prefers-reduced-transparency: reduce) { [data-theme] { --sheen: none; --hair: transparent; } }
+@media (prefers-contrast: more) { [data-theme] { --sheen: none; --hair: transparent; } }

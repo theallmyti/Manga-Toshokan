@@ -1,86 +1,121 @@
-import os
+import argparse
+from functools import partial
+from ipaddress import ip_address
+import socket
 import time
-import httpx
-from supabase import create_client, Client
-from dotenv import load_dotenv
+from uuid import UUID
 
-load_dotenv()
+from common import USER_AGENT, api_data, retry_delay, run_rows, update_manga
 
-SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 
-if not SUPABASE_URL or not SUPABASE_KEY:
-    print("Error: SUPABASE_URL and SUPABASE_KEY must be set.")
-    exit(1)
+def request_headers(client, method, target, addresses):
+    import httpx
 
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
-MANGADEX_API_URL = "https://api.mangadex.org"
-MANGADEX_UPLOADS_URL = "https://uploads.mangadex.org"
+    for address in sorted(set(addresses), key=lambda ip: (ip.version, ip)):
+        try:
+            with client.stream(method, target.copy_with(host=str(address)),
+                               headers={"Host": target.netloc.decode("ascii")},
+                               extensions={"sni_hostname": target.raw_host.decode("ascii")}) as response:
+                return response
+        except httpx.TransportError as error:
+            last_error = error
+    raise last_error
 
-def get_cover_filename(mangadex_id):
-    """
-    Fetch the cover filename for a given MangaDex ID.
-    """
-    try:
-        # Fetch manga details to get cover relationship
-        resp = httpx.get(f"{MANGADEX_API_URL}/manga/{mangadex_id}?includes[]=cover_art", timeout=10)
-        if resp.status_code != 200:
-            print(f"  Error fetching manga info: {resp.status_code}")
-            return None
 
-        data = resp.json()
-        relationships = data.get("data", {}).get("relationships", [])
-        
-        for rel in relationships:
-            if rel["type"] == "cover_art":
-                return rel["attributes"]["fileName"]
-        
-        return None
-    except Exception as e:
-        print(f"  Exception getting cover info: {e}")
-        return None
+def probe_status(client, method, url):
+    """Pin each connection to a public address, including after redirects."""
+    import httpx
 
-def main():
-    print("Fetching manga with missing covers...")
-    
-    # 1. Get ALL manga (safest way to catch nulls chains empty strings)
-    response = supabase.table("manga").select("*").execute()
-    manga_list = response.data
-    
-    print(f"Found {len(manga_list)} entries. Checking for missing covers...")
-    
-    for manga in manga_list:
-        mid = manga["id"]
-        title = manga["title"]
-        md_id = manga.get("mangadex_id")
-        current_cover = manga.get("cover_url")
+    target = httpx.URL(url)
+    for _ in range(6):
+        if target.scheme not in ("https", "http") or not target.host or target.userinfo:
+            raise ValueError("Expected a public cover URL")
+        port = target.port or (443 if target.scheme == "https" else 80)
+        if port not in (80, 443):
+            raise ValueError("Unexpected cover port")
+        records = socket.getaddrinfo(target.host, port, type=socket.SOCK_STREAM)
+        addresses = [ip_address(record[4][0]) for record in records]
+        if any(not ip.is_global or ip.is_multicast or str(ip) == "168.63.129.16" for ip in addresses):
+            raise ValueError("Cover resolves to a restricted address")
+        for attempt in range(3):
+            response = request_headers(client, method, target, addresses)
+            status = response.status_code
+            if (status == 429 or 500 <= status < 600) and attempt < 2:
+                time.sleep(retry_delay(response, attempt))
+                continue
+            if response.has_redirect_location:
+                target = target.join(response.headers["Location"])
+                break
+            return status
+    raise ValueError("Too many cover redirects")
 
-        # Skip if cover already exists (and is not a placeholder/broken)
-        if current_cover and len(current_cover) > 10:
-             continue
 
-        if not md_id:
-            print(f"Skipping '{title}' (No MangaDex ID)")
+def classify_status(status):
+    if 200 <= status < 300:
+        return "available"
+    if status in (404, 410):
+        return "broken"
+    return "unknown"
+
+
+def cover_health(url):
+    import httpx
+
+    # Isolate cookies and connections from MangaDex and from other cover hosts.
+    with httpx.Client(timeout=5, trust_env=False, limits=httpx.Limits(max_keepalive_connections=0),
+                      headers={"User-Agent": f"Mozilla/5.0 (compatible; {USER_AGENT})"}) as probe:
+        for method in ("HEAD", "GET"):
+            try:
+                status = probe_status(probe, method, url)
+            except (httpx.InvalidURL, ValueError):
+                print("Skipping cover with an invalid or unsupported URL.")
+                return "unknown"
+            except socket.gaierror as error:
+                if method == "GET":
+                    return "broken" if error.errno == socket.EAI_NONAME else "unknown"
+            except (httpx.HTTPStatusError, httpx.TransportError):
+                if method == "GET":
+                    return "unknown"
+            else:
+                health = classify_status(status)
+                if health == "available" or method == "GET":
+                    return health
+
+
+def fetch_row(db, client, row, *, refresh_broken, dry_run):
+    current = (row["cover_url"] or "").strip()
+    if not row["mangadex_id"] or (current and not refresh_broken):
+        return
+    if current and cover_health(current) != "broken":
+        return
+    md_id = UUID(row["mangadex_id"])
+    manga = api_data(client, f"/manga/{md_id}", {"includes[]": ["cover_art"]})
+    for rel in manga["relationships"]:
+        filename = (rel.get("attributes") or {}).get("fileName")
+        if rel["type"] != "cover_art" or not filename:
             continue
-            
-        print(f"Processing '{title}' ({md_id})...")
-        
-        # 2. Get Filename
-        cover_filename = get_cover_filename(md_id)
-        if not cover_filename:
-            print("  -> No cover file found on MangaDex.")
-            continue
-            
-        # 3. Construct URL (Use 256px version for list view optimization)
-        # We save this directly. The frontend 'wsrv.nl' proxy will handle caching and delivery.
-        image_url = f"{MANGADEX_UPLOADS_URL}/covers/{md_id}/{cover_filename}.256.jpg"
-        
-        print(f"  -> Saving URL: {image_url}")
-        
-        # 4. Update DB Directly
-        supabase.table("manga").update({"cover_url": image_url}).eq("id", mid).execute()
-        
-        time.sleep(0.5) # Slight delay just to be safe
+        base = f"https://uploads.mangadex.org/covers/{md_id}/{filename}"
+        replacement = base + ".512.jpg"
+        if current:
+            if replacement == current or cover_health(replacement) != "available":
+                replacement = base
+                if replacement == current or cover_health(replacement) != "available":
+                    print(f"Row {row['id']}: no working replacement")
+                    return
+        if dry_run:
+            print(f"Row {row['id']}: would set cover_url to {replacement}")
+        else:
+            if current:
+                print(f"Row {row['id']}: replacing previous cover URL {current!r}")
+            update_manga(db, row, {"cover_url": replacement}, ("cover_url", "mangadex_id"))
+        return
+    print(f"Row {row['id']}: no MangaDex cover available")
+
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Fill missing cover URLs from MangaDex.")
+    parser.add_argument("--refresh-broken", action="store_true", help="Also check existing cover URLs.")
+    parser.add_argument("--dry-run", action="store_true", help="Report proposed changes without writing.")
+    args = parser.parse_args()
+    process = partial(fetch_row, refresh_broken=args.refresh_broken, dry_run=args.dry_run)
+    raise SystemExit(run_rows("id,mangadex_id,cover_url", process))

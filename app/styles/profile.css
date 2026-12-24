@@ -1,0 +1,110 @@
+/* Profile identity, sticky avatar handoff, reading sections and Profile sheet variants. */
+
+.head.profile-head { min-height: calc(68px + var(--safe-t)); padding: calc(10px + var(--safe-t)) 0 10px; flex-wrap: nowrap; }
+.profile-head .icon-only { border-radius: 50%; }
+.profile-head-title { flex: 1; min-width: 0; display: grid; align-items: center; }
+.profile-head-title > * { grid-area: 1 / 1; }
+.profile-head .profile-head-title h1 { min-width: 0; padding-inline-start: 4px; font-size: 1.125rem; opacity: var(--profile-title, 1); }
+.profile-compact { min-width: 0; display: flex; align-items: center; gap: var(--gap); }
+.profile-compact-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 750; opacity: var(--profile-name, 0); }
+.profile-compact-photo { border-radius: 50%; width: 48px; min-height: 48px; padding: 0; flex: none; background: transparent; visibility: hidden; }
+.profile-head[data-compact="true"] .profile-compact-photo { visibility: visible; }
+.avatar.profile-small { width: 34px; height: 34px; font-size: 1rem; }
+.avatar.profile-large { width: 86px; height: 86px; font-size: 2.25rem; }
+.profile-avatar-flight { position: absolute; z-index: 1; inset: 0 auto auto 0; transform-origin: top left; pointer-events: none; visibility: hidden; }
+.profile-head[data-flying="true"] .profile-avatar-flight { visibility: visible; }
+.profile-hero-photo[data-flying="true"] > * { opacity: 0; }
+.profile-hero-photo[inert] { visibility: hidden; }
+
+.profile-page { container-type: inline-size; display: grid; gap: 22px; }
+.profile-identity { padding-top: 12px; }
+.profile-identity-row { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 16px; align-items: center; }
+.profile-identity-text { overflow-wrap: anywhere; }
+.profile-identity-text h2 { font-size: 1.75rem; line-height: 1.12; font-weight: 700; letter-spacing: -.025em; }
+.profile-identity-text p { font-size: .9375rem; margin-top: 4px; }
+.profile-hero-photo { position: relative; width: 86px; height: 86px; border-radius: 50%; }
+.profile-camera { display: grid; place-items: center; position: absolute; right: 0; bottom: 0; width: 27px; height: 27px; border-radius: 50%; background: var(--solid); color: var(--on-solid); box-shadow: 0 0 0 2px var(--page); }
+.profile-camera .ic { width: 15px; height: 15px; }
+.profile-bio { margin-top: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.profile-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin-top: 16px; }
+.profile-actions > *, .profile-section-head .part { min-height: 48px; }
+.profile-actions [disabled] { color: var(--muted); cursor: default; }
+
+.profile-section { display: grid; gap: var(--gap); min-width: 0; }
+.profile-section h2 { padding-inline: 4px; font-size: 1.125rem; line-height: 1.25; letter-spacing: -.015em; }
+.profile-section-head { display: flex; justify-content: space-between; align-items: center; gap: var(--gap); }
+.profile-group { display: grid; gap: var(--gap); min-width: 0; }
+.profile-group > :is(dl, .hint) { padding: 6px 10px; overflow-wrap: anywhere; }
+.profile-group dl > div { flex-wrap: wrap; }
+.profile-group dd { margin: 0; }
+.profile-row { text-align: start; }
+.profile-row > .ic:first-child { width: 20px; height: 20px; }
+.profile-row > .ic:last-child { width: 16px; height: 16px; margin-inline-start: auto; color: var(--muted); }
+.profile-number { white-space: nowrap; font-variant-numeric: tabular-nums slashed-zero; }
+.profile-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.profile-stats .row { display: grid; gap: 4px; align-content: center; justify-items: center; min-height: 68px; padding: 6px 3px; text-align: center; line-height: 1.15; container-type: inline-size; }
+.profile-stats strong { font-size: min(1.5rem, calc(154cqi / var(--digits))); font-weight: 700; }
+.profile-stats .row > span { color: var(--muted); font-size: .8125rem; overflow-wrap: anywhere; }
+.profile-empty { display: grid; gap: 12px; padding: 14px; }
+.profile-empty p { color: var(--muted); }
+.profile-empty .solid { justify-self: start; min-height: 48px; }
+
+.profile-shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+.profile-slot { display: grid; gap: 7px; min-width: 48px; align-content: start; border-radius: 12px; }
+.profile-cover { display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 3 / 4; border-radius: 12px; object-fit: cover; overflow: hidden; }
+.profile-cover-empty { border: 1px dashed var(--muted); background: var(--tile); color: var(--muted); }
+.profile-slot-title { font-size: .875rem; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.profile-genre { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px var(--gap); align-content: center; text-align: start; }
+.profile-genre strong, .profile-usage-row strong { overflow-wrap: anywhere; }
+.profile-usage-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px var(--gap); align-content: center; text-align: start; }
+.profile-usage { display: grid; gap: var(--gap); min-width: 0; }
+.profile-usage h3 { padding-inline: 4px; font-size: .9375rem; font-weight: 700; color: var(--muted); }
+.usage-heat { display: grid; gap: 8px; padding: 12px; min-width: 0; }
+.usage-grid { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+.usage-grid th { font-size: .75rem; font-weight: 600; color: var(--muted); text-align: start; padding: 0; }
+.usage-grid tbody th { width: 2.75em; }
+.usage-grid td { height: 22px; padding: 0; }
+.usage-cell { display: block; width: 100%; height: 100%; min-height: 22px; border-radius: 4px; background: var(--fg); }
+.usage-heat .hint { min-height: 1.4em; }
+.profile-genre-count { color: var(--muted); font-size: .875rem; }
+.profile-genre-track { grid-column: 1 / -1; display: block; height: 5px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.profile-genre-track i { display: block; width: var(--share); height: 100%; border-radius: inherit; background: var(--solid); }
+
+.profile-sheet .box { padding-inline: calc(16px + var(--safe-l)) calc(16px + var(--safe-r)); }
+.profile-sheet .skin { --m: 0px; }
+.profile-sheet .handle { width: 64px; margin-left: -32px; }
+.profile-sheet .handle i { left: 12px; }
+.profile-sheet .pfoot .pair > * { margin: 0; }
+.profile-sheet .pfoot > div > .part { width: 100%; }
+.panel[data-panel="profileEdit"] .pcontent { display: grid; gap: 8px; }
+.panel[data-panel="profileShare"] .pair:not(:has(.solid)) .part { grid-column: 1 / -1; }
+.profile-share-text, #f-pbio { resize: vertical; width: 100%; min-height: 66px; line-height: 1.4; }
+.profile-series-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; overflow-wrap: anywhere; }
+.profile-series-summary .profile-cover { width: 68px; }
+
+:is(.profile-page, .profile-head, .profile-sheet) :is(.part, .solid, .row),
+.profile-slot, .profile-hero-photo { transition: transform var(--dur-normal) var(--ease-out), background-color var(--dur-normal) var(--ease-out); }
+:is(.profile-page, .profile-head, .profile-sheet) :is(.part, .solid, .row):active,
+.profile-slot:active, .profile-hero-photo:active { transition-duration: 70ms; }
+.profile-slot:active, .profile-hero-photo:active { transform: scale(.96); background: var(--tile-hover); }
+
+@container (max-width: 17.5rem) {
+  .profile-actions { grid-template-columns: minmax(0, 1fr); }
+  .profile-stats, .profile-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-slot, .profile-hero-photo { transition: none; }
+  .profile-slot:active, .profile-hero-photo:active { transform: none; }
+}
+@media (forced-colors: active) {
+  .usage-cell { background: CanvasText; forced-color-adjust: none; }
+  .profile-camera, .profile-genre-track { border: 1px solid ButtonText; }
+  .profile-genre-track i { background: Highlight; forced-color-adjust: none; }
+}
+
+/* Delete account sheet: the only red in the app is the final button, and both buttons are the same size. */
+.solid.danger { background: #c62828; color: #fff; }
+.solid.danger:disabled { opacity: .45; }
+.panel[data-panel="deleteAccount"] .pair > * { min-height: 52px; }
+.delete-account { display: grid; gap: 8px; }
+.delete-account .error { display: flex; gap: 8px; align-items: center; }

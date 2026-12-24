@@ -1,0 +1,162 @@
+<!doctype html>
+<!-- site/index.html: simple Manga Toshokan page. Plain HTML + one CSS file. Screenshots switch with the phone's
+     light/dark setting through <picture>. Only script: optional live version lookup (falls back to the text below). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <title>Manga Toshokan: keep your manga, manhwa and manhua in one library</title>
+  <meta name="description" content="A free Android app to keep track of every manga, manhwa and manhua you read. Works offline, no ads, private shelf.">
+  <link rel="icon" href="assets/icon-96.webp" type="image/webp">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#top"><img src="assets/icon-96.webp" alt="" width="36" height="36"> Manga Toshokan</a>
+    <nav aria-label="Page">
+      <a href="#screens">Screenshots</a>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#faq">Questions</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <h1>Keep every manga, manhwa and manhua in one library.</h1>
+      <p class="lead">A free Android app that remembers which chapter you are on, tells you when a new one is out, and works without internet. No ads, no tracking.</p>
+      <p class="cta">
+        <a class="button" id="download" href="https://github.com/theallmyti/Toshokan-Releases/releases/latest">Download APK</a>
+        <span class="meta" id="version">Version 0.1.27 · 4.0 MB · Android 8.0+</span>
+      </p>
+      <p class="note">Android only. The file comes straight from GitHub Releases.</p>
+      <picture class="hero-shot">
+        <source srcset="assets/library-light.webp" media="(prefers-color-scheme: light)">
+        <img src="assets/library-dark.webp" alt="The Library screen: one card per series with the chapter you read and a +1 button" width="390" height="844">
+      </picture>
+    </section>
+
+    <section id="features">
+      <h2>What it does</h2>
+      <ul class="cards">
+        <li><h3>Tap +1 after each chapter</h3><p>One tap saves your place. It works offline and syncs when you are back online. Made a mistake? Undo.</p></li>
+        <li><h3>Honest chapter checks</h3><p>See the newest chapter found and which site it came from. If a check fails, the app says so instead of pretending you are up to date.</p></li>
+        <li><h3>For You</h3><p>Suggestions based on your own library. Swipe right to add, left to skip.</p></li>
+        <li><h3>Private shelf</h3><p>Hide series behind your phone's fingerprint, face or PIN. They stay out of normal screens and search.</p></li>
+        <li><h3>Search and add</h3><p>Find a series, or paste a reading link to start a shelf entry.</p></li>
+        <li><h3>Your data is yours</h3><p>Export a backup file any time. Deleted series wait in Trash for 30 days so you can restore them.</p></li>
+        <li><h3>Statistics</h3><p>See how much you read and which genres you like.</p></li>
+        <li><h3>Dark and light</h3><p>Follows your phone, with calm neutral colours and a choice of bottom bar style.</p></li>
+      </ul>
+    </section>
+
+    <section id="screens">
+      <h2>Screenshots</h2>
+      <p class="sub">Shown in your phone's light or dark setting.</p>
+      <ul class="shots">
+        <li>
+          <picture>
+            <source srcset="assets/library-light.webp" media="(prefers-color-scheme: light)">
+            <img src="assets/library-dark.webp" alt="Library screen" loading="lazy" width="390" height="844">
+          </picture>
+          <h3>Library</h3><p>Every series, the chapter you are on, and +1.</p>
+        </li>
+        <li>
+          <picture>
+            <source srcset="assets/updates-light.webp" media="(prefers-color-scheme: light)">
+            <img src="assets/updates-dark.webp" alt="Updates screen" loading="lazy" width="390" height="844">
+          </picture>
+          <h3>Updates</h3><p>Which series have a new chapter, and where it was found.</p>
+        </li>
+        <li>
+          <picture>
+            <source srcset="assets/foryou-light.webp" media="(prefers-color-scheme: light)">
+            <img src="assets/foryou-dark.webp" alt="For You screen" loading="lazy" width="390" height="844">
+          </picture>
+          <h3>For You</h3><p>Swipe through picks from your own genres.</p>
+        </li>
+        <li>
+          <picture>
+            <source srcset="assets/search-light.webp" media="(prefers-color-scheme: light)">
+            <img src="assets/search-dark.webp" alt="Search screen" loading="lazy" width="390" height="844">
+          </picture>
+          <h3>Search</h3><p>Find something new or add by link.</p>
+        </li>
+        <li>
+          <picture>
+            <source srcset="assets/settings-light.webp" media="(prefers-color-scheme: light)">
+            <img src="assets/settings-dark.webp" alt="Settings screen" loading="lazy" width="390" height="844">
+          </picture>
+          <h3>Settings</h3><p>Look, vibration, notifications, backup and more.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="install">
+      <h2>Install on Android</h2>
+      <ol class="steps">
+        <li><strong>Download the APK</strong> from the button above or from <a href="https://github.com/theallmyti/Toshokan-Releases/releases/latest">GitHub Releases</a>.</li>
+        <li><strong>Open the file.</strong> If Android asks, allow your browser to install apps from this source.</li>
+        <li><strong>Tap Install</strong>, then open Manga Toshokan and sign in.</li>
+      </ol>
+
+      <h3>Check the download (optional)</h3>
+      <p>SHA-256 of version 0.1.27. The same value is on the release page.</p>
+      <p><code id="sha">9a359d4c24e12766c19f19fe70c75c63a62c45f274d3553aabdfd17b4dc51d1b</code></p>
+
+      <h3>What the app asks for</h3>
+      <ul class="plain">
+        <li><strong>Internet:</strong> sync your library and check for new chapters.</li>
+        <li><strong>Notifications:</strong> optional chapter alerts.</li>
+        <li><strong>Vibration:</strong> feedback when you tap +1.</li>
+        <li><strong>Fingerprint or face:</strong> optional, for the private shelf.</li>
+        <li><strong>Install packages:</strong> only to install app updates you approve.</li>
+      </ul>
+      <p>It does not ask for contacts, location, camera, microphone or your photos.</p>
+    </section>
+
+    <section id="faq">
+      <h2>Questions</h2>
+      <details><summary>Is it free?</summary><p>Yes. No ads and no tracking.</p></details>
+      <details><summary>Is there an iPhone version?</summary><p>No. It is Android only.</p></details>
+      <details><summary>Does it work offline?</summary><p>Yes. Tapping +1 and browsing your library work offline, and changes sync when you reconnect.</p></details>
+      <details><summary>Where do the chapters come from?</summary><p>The app does not host any manga. You add the reading sites you use, and it checks them for the newest chapter number.</p></details>
+      <details><summary>Where is the code?</summary><p>The releases are on <a href="https://github.com/theallmyti/Toshokan-Releases/releases">GitHub</a>.</p></details>
+    </section>
+  </main>
+
+  <footer>
+    <p>Manga Toshokan · <a href="https://github.com/theallmyti/Toshokan-Releases/releases/latest">Download</a> · <a href="https://github.com/theallmyti/Toshokan-Releases/releases">All versions</a></p>
+  </footer>
+
+  <script>
+    /* Optional: show the newest version and size. If it fails, the text above stays. */
+    (function () {
+      var el = document.getElementById('version');
+      var sha = document.getElementById('sha');
+      var KEY = 'toshokan-release-v1';
+      function show(r) {
+        var apk = (r.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); })[0];
+        if (!apk) return;
+        var mb = (apk.size / 1048576).toFixed(1);
+        el.textContent = 'Version ' + String(r.tag_name).replace(/^v/, '') + ' · ' + mb + ' MB · Android 8.0+';
+        document.getElementById('download').href = apk.browser_download_url;
+        if (apk.digest && /^sha256:/.test(apk.digest)) sha.textContent = apk.digest.slice(7);
+      }
+      try {
+        var c = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (c && Date.now() - c.at < 900000) return show(c.r);
+      } catch (e) {}
+      fetch('https://api.github.com/repos/theallmyti/Toshokan-Releases/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (r) {
+          if (!r) return;
+          show(r);
+          try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), r: { tag_name: r.tag_name, assets: (r.assets || []).map(function (a) { return { name: a.name, size: a.size, browser_download_url: a.browser_download_url, digest: a.digest }; }) } })); } catch (e) {}
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>

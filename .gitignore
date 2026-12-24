@@ -3,3 +3,9 @@ __pycache__/
 *.pyc
 node_modules/
 backend/venv/
+*.jks
+*.keystore
+keystore.properties
+
+# Convex writes your project address here; keep it out of the public repo.
+.env.local

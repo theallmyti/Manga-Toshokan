@@ -1,3 +1,4 @@
-supabase
-httpx
-python-dotenv
+# Pin direct dependencies for the Python 3.12 Actions jobs.
+supabase==2.32.0
+httpx==0.28.1
+python-dotenv==1.2.4

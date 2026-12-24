@@ -1,0 +1,70 @@
+/* base.css: reset, typography, focus ring, skip link, backdrop, screen container, reduced motion. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--page); overflow-x: hidden; scroll-padding: 120px 0 136px; -webkit-text-size-adjust: 100%; }
+html.locked { overflow: hidden; }
+html:has(body > #snacks:not(:empty)) { overflow-anchor: none; }
+body {
+  margin: 0;
+  min-height: 100vh; min-height: 100dvh;
+  color: var(--fg);
+  font: 400 1rem/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+  letter-spacing: 0;
+  -webkit-tap-highlight-color: transparent;
+  accent-color: var(--fg);
+}
+h1, h2, h3, p, figure { margin: 0; }
+h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; hyphens: manual; }
+h1 { font-weight: 700; font-size: 2rem; line-height: 1.1; letter-spacing: -.025em; }
+button, input { font: inherit; color: inherit; }
+input { caret-color: var(--fg); }
+button {
+  min-width: 48px;
+  min-height: 48px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-align: start;
+}
+a { color: inherit; text-decoration: none; touch-action: manipulation; }
+img { display: block; }
+::selection { background: var(--solid); color: var(--on-solid); }
+.ic { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ic.s { width: 18px; height: 18px; stroke-width: 2.1; }
+.icons-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+code, kbd, pre, samp, input[inputmode="numeric"], input[type="number"] { font-variant-numeric: tabular-nums slashed-zero; }
+.muted { color: var(--muted); }
+.sr { position: fixed; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+/* Focus: a ring plus a page-coloured gap, so it reads over any picture. */
+:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; box-shadow: 0 0 0 2px var(--page); }
+main:focus, h1:focus, .phead h2:focus { outline: none; box-shadow: none; }
+.skip { position: fixed; z-index: 30; left: max(12px, var(--safe-l)); top: -80px; padding: 14px 18px; border-radius: var(--r-in); background: var(--solid); color: var(--on-solid); font-weight: 700; }
+.skip:focus { top: calc(12px + var(--safe-t)); }
+
+/* Backdrop: blank by default, a picture when the user chose one. */
+#backdrop { position: fixed; inset: 0; z-index: -1; background: var(--page) center / cover no-repeat; }
+#backdrop::after { content: ""; position: absolute; inset: 0; background: var(--calm); }
+
+#screen { position: relative; display: block; max-width: 640px; margin: 0 auto; padding: var(--notice-space, 0px) max(var(--edge), var(--safe-r)) calc(128px + var(--safe-b)) max(var(--edge), var(--safe-l)); }
+body:has(> #snacks:not(:empty)) #screen { min-height: calc(100dvh + var(--notice-space, 0px)); }
+
+/* Reduced motion: no movement, only short fades that confirm an action. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+  .part, .solid, .tab, .row, .line, .status, .news, .leaf, .card, .snack, .panel .box, .panel .scrim, .who, .setting-title { transition-property: opacity, background-color; transition-duration: 0.01ms !important; }
+  .part:active, .solid:active, .tab:active, .row:active, .line:active, .status:active, .news:active, .who:active, .setting-title:active, .head .icon-only:active, .card:has(.open:active) { transform: none; }
+  .skel .bone { animation: none; }
+  @starting-style { .snack { transform: none; opacity: 1; } }
+  /* These overrides also apply to the component styles loaded after base.css. */
+  #menu, #pull, .copy-ring .fill, #search { transform: none !important; transition: opacity var(--dur-fast) var(--ease-out) !important; }
+  #pull.busy svg { animation: none !important; }
+  #pull circle { stroke-dashoffset: 0 !important; opacity: calc(.5 + var(--p) * .5); transition: opacity var(--dur-fast) var(--ease-out) !important; }
+}

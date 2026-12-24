@@ -1,3 +1,4 @@
+-- Superseded. For existing projects run migrations/2026-11-29_security_and_schema.sql instead.
 -- Migration to add missing columns to the existing 'manga' table
 DO $$
 BEGIN

@@ -3,18 +3,22 @@
 
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Manga Library</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https: https://qdbfokgiwrococaxifkn.supabase.co wss://qdbfokgiwrococaxifkn.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=Manga%20Toshokan%E6%BC%AB%E7%94%BB%E5%9B%B3%E6%9B%B8%E9%A4%A8&display=swap" rel="stylesheet">
+  <script src="insets.js?v=10"></script>
+  <link rel="stylesheet" href="style.css?v=10">
+  <script src="background.js?v=10"></script>
 
   <!-- PWA Manifest -->
-  <link rel="manifest" href="/manga-tracker-cloud/manifest.json">
-  <meta name="theme-color" content="#7aa2ff">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <meta name="theme-color" content="#f2b41b">
 
 
 </head>
@@ -23,27 +27,38 @@
   <!-- Sidebar -->
   <aside id="sidebar" class="sidebar glass">
     <div class="logo-row">
-      <img src="logo.jpg" alt="Logo" class="logo-mark">
+      <img src="logo.jpg" alt="" class="logo-mark">
       <div class="logo-text">Manga Toshokan</div>
+      <button id="closeSidebar" class="btn-text" type="button">Close</button>
     </div>
 
     <div class="glass panel">
       <div class="label">Theme</div>
       <div class="switch-row">
-        <span class="text-mutedx">Toggle</span>
-        <label class="switch"><input type="checkbox" id="themeSwitch"><span class="slider"></span></label>
+        <label for="themeSwitch">Light theme</label>
+        <label class="switch"><input type="checkbox" id="themeSwitch" aria-label="Light theme"><span class="slider"></span></label>
       </div>
     </div>
 
-    <div class="glass panel" id="userPanel">
-      <div class="label">Account</div>
-      <div id="userEmail" class="mb-2 text-truncate"></div>
-      <button id="logoutBtn" class="btnx w-100">Logout</button>
+    <div class="glass panel" id="bgPanel">
+      <div class="label" id="bgLabel">Background image</div>
+      <input id="bgFileInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose background image">
+      <div class="bg-actions">
+        <button id="bgChooseBtn" class="btnx" type="button">Choose image</button>
+        <button id="bgResetBtn" class="btnx hidden" type="button">Use default</button>
+      </div>
+      <p id="bgStatus" class="auth-note mt-2" role="status"></p>
     </div>
 
-    <div class="glass panel" id="addPanel">
+    <div class="glass panel hidden" id="userPanel">
+      <div class="label">Account</div>
+      <div id="userEmail" class="mb-2 text-truncate"></div>
+      <button id="logoutBtn" class="btnx w-100">Log out</button>
+    </div>
+
+    <div class="glass panel hidden" id="addPanel">
       <div class="label">Library</div>
-      <button id="openAdd" class="btnx w-100">Add</button>
+      <button id="openAdd" class="btnx w-100 primary hidden">Add series</button>
     </div>
 
     <div class="text-mutedx mt-auto">&copy; <span id="year"></span> Manga Toshokan</div>
@@ -53,30 +68,36 @@
 
   <!-- Add Modal -->
   <div id="modalScrim" class="modal-scrim"></div>
-  <div id="addModal" class="modalx">
+  <div id="addModal" class="modalx" role="dialog" aria-labelledby="addModalTitle">
     <div class="glass p-3">
-      <h5>Add Series</h5>
-      <input id="m_title" class="form-control mb-2" placeholder="Title">
-      <input id="m_chapter" class="form-control mb-2" placeholder="Chapter" type="number">
+      <h2 id="addModalTitle">Add series</h2>
+      <label class="field-label" for="m_title">Title</label>
+      <input id="m_title" class="form-control mb-2">
+      <label class="field-label" for="m_chapter">Chapter</label>
+      <input id="m_chapter" class="form-control mb-2" type="number" min="0" step="any">
+      <label class="field-label" for="m_status">Status</label>
       <select id="m_status" class="form-select mb-2">
-        <option>Ongoing</option>
-        <option>Completed</option>
+        <option value="ongoing">Ongoing</option>
+        <option value="completed">Completed</option>
+        <option value="on hold">On hold</option>
       </select>
-      <input id="m_url" class="form-control mb-2" placeholder="URL">
-      <input id="m_cover" class="form-control mb-2" placeholder="Cover URL">
+      <label class="field-label" for="m_url">Series URL</label>
+      <input id="m_url" class="form-control mb-2">
+      <label class="field-label" for="m_cover">Cover URL</label>
+      <input id="m_cover" class="form-control mb-2">
       <div class="d-flex justify-content-end gap-2">
         <button id="cancelAdd" class="btnx">Cancel</button>
-        <button id="saveAdd" class="btnx">Save</button>
+        <button id="saveAdd" class="btnx primary">Save</button>
       </div>
     </div>
   </div>
 
   <!-- Delete Modal -->
   <div id="delScrim" class="del-scrim"></div>
-  <div id="delModal" class="del-modal">
+  <div id="delModal" class="del-modal" role="dialog" aria-labelledby="delModalTitle">
     <div class="glass p-3">
-      <h5>Delete Entry</h5>
-      <p class="text-mutedx">Are you sure you want to delete this entry? This action cannot be undone.</p>
+      <h2 id="delModalTitle">Delete series</h2>
+      <p class="text-mutedx">Delete this series from your library? This action is permanent.</p>
       <div class="d-flex justify-content-end gap-2">
         <button id="delCancel" class="btnx">Cancel</button>
         <button id="delConfirm" class="btnx btn-dangerx">Delete</button>
@@ -86,15 +107,15 @@
 
   <!-- Set Chapter Modal -->
   <div id="setScrim" class="modal-scrim"></div>
-  <div id="setModal" class="modalx">
+  <div id="setModal" class="modalx" role="dialog" aria-labelledby="setModalTitle">
     <div class="glass p-3">
-      <h5>Set Chapter</h5>
-      <p class="text-mutedx small mb-2">Enter the new chapter number:</p>
-      <input id="setInput" class="form-control mb-3" type="number" placeholder="Chapter number">
+      <h2 id="setModalTitle">Set chapter</h2>
+      <label class="field-label" for="setInput">Chapter number</label>
+      <input id="setInput" class="form-control mb-3" type="number" min="0" step="any">
 
       <div class="d-flex justify-content-end gap-2">
         <button id="setCancel" class="btnx">Cancel</button>
-        <button id="setSave" class="btnx">Save</button>
+        <button id="setSave" class="btnx primary">Save</button>
       </div>
     </div>
   </div>
@@ -102,61 +123,60 @@
 
   <!-- Edit Details Modal -->
   <div id="editScrim" class="modal-scrim"></div>
-  <div id="editModal" class="modalx">
+  <div id="editModal" class="modalx" role="dialog" aria-labelledby="editModalTitle">
     <div class="glass p-3">
-      <h5 class="mb-3">Edit Manga Details</h5>
+      <h2 id="editModalTitle">Edit series</h2>
 
       <div class="mb-2">
-        <label class="text-mutedx small">Title</label>
-        <input id="edit_title" class="form-control" placeholder="Title">
+        <label class="field-label" for="edit_title">Title</label>
+        <input id="edit_title" class="form-control">
       </div>
 
       <div class="mb-2">
-        <label class="text-mutedx small">Chapter</label>
-        <input id="edit_chapter" class="form-control" placeholder="Chapter" type="number">
+        <label class="field-label" for="edit_chapter">Chapter</label>
+        <input id="edit_chapter" class="form-control" type="number" min="0" step="any">
       </div>
 
       <div class="mb-2">
-        <label class="text-mutedx small">Status</label>
+        <label class="field-label" for="edit_status">Status</label>
         <select id="edit_status" class="form-select">
-          <option>Ongoing</option>
-          <option>Completed</option>
-          <option>On Hold</option>
-          <option>Custom</option>
+          <option value="ongoing">Ongoing</option>
+          <option value="completed">Completed</option>
+          <option value="on hold">On hold</option>
+          <option value="__custom">Custom</option>
         </select>
       </div>
 
-      <div class="mb-2" id="edit_custom_container" style="display:none;">
-        <label class="text-mutedx small">Custom Status</label>
-        <input id="edit_custom_status" class="form-control" placeholder="Enter custom status">
+      <div class="mb-2 hidden" id="edit_custom_container">
+        <label class="field-label" for="edit_custom_status">Custom status</label>
+        <input id="edit_custom_status" class="form-control">
       </div>
 
       <div class="mb-2">
-        <label class="text-mutedx small">URL</label>
-        <input id="edit_url" class="form-control" placeholder="Manga URL">
+        <label class="field-label" for="edit_url">Series URL</label>
+        <input id="edit_url" class="form-control">
       </div>
 
       <div class="mb-3">
-        <label class="text-mutedx small">Cover URL</label>
-        <input id="edit_cover" class="form-control" placeholder="Cover image URL">
+        <label class="field-label" for="edit_cover">Cover URL</label>
+        <input id="edit_cover" class="form-control">
       </div>
 
       <div class="d-flex justify-content-end gap-2">
         <button id="editCancel" class="btnx">Cancel</button>
-        <button id="editSave" class="btnx">Save</button>
+        <button id="editSave" class="btnx primary">Save</button>
       </div>
     </div>
   </div>
 
   <!-- Update Available Modal -->
   <div id="updateScrim" class="modal-scrim"></div>
-  <div id="updateModal" class="modalx">
+  <div id="updateModal" class="modalx" role="dialog" aria-labelledby="updateModalTitle">
     <div class="glass p-3">
-      <h5>Update Available!</h5>
+      <h2 id="updateModalTitle">Update available</h2>
       <p>A new version (<span id="newVersionNum"></span>) is available.</p>
-      <p class="text-mutedx small mb-3">Please update to get the latest features.</p>
       <div class="d-flex justify-content-end gap-2">
-        <button id="updateNowBtn" class="btnx w-100">Download Update</button>
+        <button id="updateNowBtn" class="btnx primary w-100">Download update</button>
       </div>
       <div class="text-center mt-2">
         <button id="updateLaterBtn" class="btn-text">Later</button>
@@ -166,57 +186,105 @@
 
 
 
-  <div id="toastWrap" class="glass-toast-wrap"></div>
+  <div id="toastWrap" class="glass-toast-wrap" role="status" aria-live="polite" aria-relevant="additions"></div>
+  <div id="statusScrim" class="status-scrim" aria-hidden="true"></div>
 
   <div class="container-narrow app-layout">
     <header class="topbar glass">
-      <button id="openSidebar" class="brand-btn">
-        <img src="logo.jpg" alt="Logo" class="logo-mark">
+      <button id="openSidebar" class="brand-btn" aria-label="Open Manga Toshokan menu" aria-controls="sidebar" aria-expanded="false">
+        <img src="logo.jpg" alt="" class="logo-mark">
         <span class="brand-text">Manga Toshokan</span>
       </button>
     </header>
 
     <!-- Pull to Refresh Spinner -->
-    <div id="ptr" class="ptr">
+    <div id="ptr" class="ptr" aria-hidden="true">
       <div class="ptr-icon"></div>
     </div>
 
-    <div id="auth"></div>
+    <main id="auth"></main>
+    <template id="authTemplate">
+      <section class="auth-stage" aria-labelledby="authTitle">
+        <div class="auth-backdrop" aria-hidden="true">
+          <div class="auth-art-soft"></div>
+          <div class="auth-art-sharp"></div>
+          <div class="auth-shade"></div>
+        </div>
+        <div class="auth-column">
+          <div class="auth-hero" aria-hidden="true">
+            <div class="auth-kanji" lang="ja" aria-hidden="true">漫画図書館</div>
+            <div class="auth-brand">Manga<br>Toshokan</div>
+          </div>
+          <section class="auth-card">
+            <h1 id="authTitle" tabindex="-1"></h1>
+            <p id="authIntro" class="auth-note"></p>
+            <form id="authForm" method="post" novalidate>
+              <div class="auth-field" id="emailField">
+                <label for="authEmail">Email address</label>
+                <input id="authEmail" name="email" type="email" inputmode="email" autocomplete="email"
+                  autocapitalize="none" spellcheck="false" placeholder="you@email.com" required>
+              </div>
+              <div class="auth-field" id="codeField">
+                <label for="authCode">Email code</label>
+                <input id="authCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+                  pattern="[0-9]{6,10}" aria-describedby="codeHint" placeholder="123456" required>
+                <p id="codeHint" class="auth-note">Enter the 6–10 digits from the recovery email.</p>
+              </div>
+              <div class="auth-field" id="passwordField">
+                <label for="authPassword">Password</label>
+                <div class="auth-password">
+                  <input id="authPassword" name="password" type="password" autocomplete="current-password"
+                    autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Your password" required>
+                  <button id="authReveal" class="btn-text" type="button" aria-label="Show password" aria-controls="authPassword">Show</button>
+                </div>
+                <p id="passwordHint" class="auth-note">Minimum 12 characters. Spaces are welcome; leave out your email address.</p>
+                <p id="passwordFeedback" class="auth-note" role="status"></p>
+              </div>
+              <p id="authError" class="auth-error" role="alert" tabindex="-1"></p>
+              <button id="authSubmit" class="btnx primary" type="submit"></button>
+              <div id="authLinks" class="auth-links"></div>
+            </form>
+          </section>
+        </div>
+      </section>
+    </template>
     <section id="app" class="hidden">
       <!-- Search & Filter Row -->
       <div class="glass p-3 mt-3">
-        <input id="searchInput" class="form-control w-100 mb-2" placeholder="Search...">
-        <div class="d-flex gap-2">
-          <select id="statusFilter" class="form-select flex-fill">
-            <option value="">All</option>
-            <option value="Ongoing">Ongoing</option>
-            <option value="Completed">Completed</option>
+        <input id="searchInput" class="form-control w-100 mb-2" aria-label="Search series" placeholder="Search series">
+        <div class="filter-actions">
+          <select id="statusFilter" aria-label="Filter by status" class="form-select">
+            <option value="">All statuses</option>
+            <option value="ongoing">Ongoing</option>
+            <option value="completed">Completed</option>
+            <option value="on hold">On hold</option>
+            <option value="__other">Other</option>
           </select>
-          <button id="refreshBtn" class="btnx flex-fill">Refresh</button>
+          <button id="refreshBtn" class="btnx">Refresh</button>
         </div>
       </div>
-      <div id="resultCount" class="text-mutedx mt-2">Loading...</div>
+      <div id="resultCount" class="library-message mt-2" role="status">Loading library…</div>
       <div id="grid" class="grid"></div>
     </section>
   </div>
 
   <!-- Inline Status Editor -->
   <div id="statusPopup" class="glass status-popup hidden">
-    <select id="statusDropdown" class="form-select mb-2">
-      <option value="Ongoing">Ongoing</option>
-      <option value="Completed">Completed</option>
-      <option value="On Hold">On Hold</option>
-      <option value="Custom">Custom...</option>
+    <select id="statusDropdown" aria-label="Status" class="form-select mb-2">
+      <option value="ongoing">Ongoing</option>
+      <option value="completed">Completed</option>
+      <option value="on hold">On hold</option>
+      <option value="__custom">Custom</option>
     </select>
-    <input id="statusCustomInput" class="form-control mb-2" placeholder="Enter custom status" style="display:none;">
+    <input id="statusCustomInput" aria-label="Custom status" class="form-control mb-2 hidden" placeholder="Enter custom status">
     <div class="d-flex justify-content-end gap-2">
-      <button id="statusCancel" class="btnx btn-sm">Cancel</button>
-      <button id="statusSave" class="btnx btn-sm">Save</button>
+      <button id="statusCancel" class="btnx">Cancel</button>
+      <button id="statusSave" class="btnx primary">Save</button>
     </div>
   </div>
 
 
-  <script src="app.js"></script>
+  <script src="app.js?v=10"></script>
 </body>
 
 </html>
