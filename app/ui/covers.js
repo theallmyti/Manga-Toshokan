@@ -346,7 +346,7 @@ function loadRetryImage(root, src) {
   });
 }
 
-/** Wires cover placeholders and session retries, and returns a wake function for pull-to-refresh. */
+/** Wires cover placeholders and session retries, and returns a retry-now function for pull-to-refresh. */
 export function wireCoverErrors(root = document, limit = () => undefined) {
   const view = root.defaultView || globalThis.window;
   /** True while the app is visible and the browser does not report an offline connection. */
@@ -407,7 +407,7 @@ export function wireCoverErrors(root = document, limit = () => undefined) {
       }
     }).observe(root.body, { childList: true, subtree: true });
   }
-  return retries.wake;
+  return retries.retryNow;
 }
 
 /** Computes vertical distance in px between an IntersectionObserverEntry and the viewport (0 when visible). */

@@ -20,7 +20,7 @@ import { forYouSkeletonHTML } from '../ui/skeleton.js';
 import { wireSwipe } from '../ui/swipe.js';
 import { createSwipeHistory } from '../ui/swipe-history.js';
 
-export const FOR_YOU_SKELETON_DELAY_MS = 150;
+export const FOR_YOU_SKELETON_DELAY_MS = 500;
 
 let skelTimer = 0;
 let skelLoadingKey = '';

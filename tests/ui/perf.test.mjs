@@ -1,5 +1,5 @@
 // Performance & perceived-speed tests: pull rAF coalescing, time-budgeted library chunks,
-// viewport-prioritized kept covers + 2:3 placeholders, and 150ms-delayed For You / Search skeletons.
+// viewport-prioritized kept covers + 2:3 placeholders, and 500ms-delayed Library / For You / Search skeletons.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -536,6 +536,54 @@ test('library.js ensureCard and targetScroll restore mount needed cards synchron
   while (env.pendingRafCount() > 0) env.flushRaf();
 });
 
+test('Library stays blank while loading, shows the skeleton after ~500 ms, and never the empty state', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  setStore({
+    get: () => ({
+      entries: [],
+      trash: [],
+      privateEntries: [],
+      settings: { theme: 'dark', background: 'blank', bar: 'floating', sites: [] },
+      sync: { online: true, waiting: 0, error: null, conflicts: [] },
+      undo: { seconds: 0, action: null },
+    }),
+  });
+  ui.screen = 'library';
+  ui.filter = 'all';
+  ui.loading = true;
+  try {
+    render(0);
+    assert.doesNotMatch(env.screenEl.innerHTML, /\bskel\b|Your library is empty/);
+    assert.equal(env.byIdMap.get('list').innerHTML, '');
+    assert.equal(env.byIdMap.get('list').getAttribute('aria-busy'), 'true');
+
+    // A redraw part-way does not start the wait again.
+    t.mock.timers.tick(300);
+    render(0);
+    t.mock.timers.tick(199);
+    assert.equal(env.byIdMap.get('list').innerHTML, '');
+    refreshList();
+    assert.equal(env.byIdMap.get('list').innerHTML, '');
+    t.mock.timers.tick(1);
+    assert.match(env.byIdMap.get('list').innerHTML, /\bskel\b/);
+
+    ui.loading = false;
+    render(0);
+    assert.match(env.screenEl.innerHTML, /Your library is empty/);
+    assert.doesNotMatch(env.screenEl.innerHTML, /\bskel\b/);
+
+    // A fast load never shows the skeleton.
+    ui.loading = true;
+    render(0);
+    ui.loading = false;
+    render(0);
+    t.mock.timers.tick(600);
+    assert.doesNotMatch(env.byIdMap.get('list').innerHTML, /\bskel\b/);
+  } finally {
+    ui.loading = false;
+  }
+});
+
 test('covers.js uses tighter margin, prioritizes visible covers first, keeps decoding=async, and toggles bone placeholder', async (t) => {
   assert.equal(COVER_ROOT_MARGIN, '400px 0px');
 
@@ -679,8 +727,10 @@ test('cover placeholders survive redraw and recover on reconnect, foreground, an
     view.navigator.onLine = doc.hidden;
     const url = `https://covers.example/recover-${i}.jpg`;
     fail(url);
-    env.advanceClock(2_000);
-    t.mock.timers.tick(2_000);
+    // A pull must not wait out the 2 s backoff; 250 ms only clears the gap between starts.
+    const wait = trigger === 'refresh' ? 250 : 2_000;
+    env.advanceClock(wait);
+    t.mock.timers.tick(wait);
     assert.equal(probes.length, i);
 
     doc.hidden = false;
@@ -703,7 +753,7 @@ test('cover placeholders survive redraw and recover on reconnect, foreground, an
   }
 });
 
-test('For You skeleton matches layout, disables shimmer under reduced motion, and delays ~150 ms to skip fast loads', async () => {
+test('For You skeleton matches layout, disables shimmer under reduced motion, and delays ~500 ms to skip fast loads', async () => {
   const fySkel = forYouSkeletonHTML('<script>bad</script>');
   assert.match(fySkel, /role="status">&lt;script&gt;bad&lt;\/script&gt;/);
   assert.match(fySkel, /class="feature surface skel"/);
@@ -714,7 +764,7 @@ test('For You skeleton matches layout, disables shimmer under reduced motion, an
   const baseCss = readFileSync(join(ROOT, 'app/styles/base.css'), 'utf8');
   assert.match(baseCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.skel\s+\.bone\s*\{\s*animation:\s*none;/);
 
-  assert.equal(FOR_YOU_SKELETON_DELAY_MS, 150);
+  assert.equal(FOR_YOU_SKELETON_DELAY_MS, 500);
   setStore({
     get: () => ({
       entries: [],
@@ -730,7 +780,7 @@ test('For You skeleton matches layout, disables shimmer under reduced motion, an
   ui.suggestionsLoading = true;
   showScreen('foryou');
 
-  // Under 150 ms: nothing visual shown yet inside #forYouSkel
+  // Under 500 ms: nothing visual shown yet inside #forYouSkel
   const slotFast = env.byIdMap.get('forYouSkel');
   assert.ok(slotFast);
   assert.equal(slotFast.getAttribute('aria-busy'), 'true');
@@ -740,20 +790,20 @@ test('For You skeleton matches layout, disables shimmer under reduced motion, an
   await new Promise((r) => setTimeout(r, 40));
   ui.suggestionsLoading = false;
   render();
-  await new Promise((r) => setTimeout(r, 160));
+  await new Promise((r) => setTimeout(r, 560));
   assert.doesNotMatch(env.screenEl.innerHTML, /\bskel\b/);
 
-  // Slow load (>= 150 ms) reveals skeleton, then clears when suggestions finish
+  // Slow load (>= 500 ms) reveals skeleton, then clears when suggestions finish
   ui.suggestionsLoading = true;
   render();
   assert.equal(env.byIdMap.get('forYouSkel').innerHTML, '');
-  await new Promise((r) => setTimeout(r, 180));
+  await new Promise((r) => setTimeout(r, 560));
   assert.match(env.byIdMap.get('forYouSkel').innerHTML, /class="feature surface skel"/);
   ui.suggestionsLoading = false;
   render();
   assert.doesNotMatch(env.screenEl.innerHTML, /\bskel\b/);
 
-  // AI picks loading also delays ~150 ms then shows AI notice + shape-matched skeleton
+  // AI picks loading also delays ~500 ms then shows AI notice + shape-matched skeleton
   ui.rec = 'ai';
   ui.aiProvider = 'openai';
   ui.askAI = () => {};
@@ -770,7 +820,7 @@ test('For You skeleton matches layout, disables shimmer under reduced motion, an
   });
   render();
   assert.equal(env.byIdMap.get('forYouSkel').innerHTML, '');
-  await new Promise((r) => setTimeout(r, 180));
+  await new Promise((r) => setTimeout(r, 560));
   assert.match(env.byIdMap.get('forYouSkel').innerHTML, /Asking your AI/);
   assert.match(env.byIdMap.get('forYouSkel').innerHTML, /class="feature surface skel"/);
   ui.aiAsking = false;
@@ -779,11 +829,11 @@ test('For You skeleton matches layout, disables shimmer under reduced motion, an
   assert.doesNotMatch(env.screenEl.innerHTML, /\bskel\b/);
 });
 
-test('Search skeleton matches hit rows and delays ~150 ms so fast local search never flashes', async () => {
+test('Search skeleton matches hit rows and delays ~500 ms so fast local search never flashes', async () => {
   const sSkel = searchSkeletonHTML();
   assert.equal((sSkel.match(/class="hit surface skel"/g) || []).length, 3);
   assert.match(sSkel, /class="bone mini"/);
-  assert.equal(SEARCH_SKELETON_DELAY_MS, 150);
+  assert.equal(SEARCH_SKELETON_DELAY_MS, 500);
 
   let delayMs = 20;
   setStore({
@@ -803,16 +853,16 @@ test('Search skeleton matches hit rows and delays ~150 ms so fast local search n
 
   startSearch();
   ui.query = 'al';
-  // Fast search (20 ms < 150 ms): no skeleton shown
+  // Fast search (20 ms < 500 ms): no skeleton shown
   await showHits();
   assert.doesNotMatch(env.hitsEl.innerHTML, /\bskel\b/);
   assert.equal(env.hitsEl.getAttribute('aria-busy'), null);
 
-  // Slow search (220 ms >= 150 ms): skeleton appears after 150 ms, then swaps to real hits
-  delayMs = 220;
+  // Slow search (700 ms >= 500 ms): skeleton appears after 500 ms, then swaps to real hits
+  delayMs = 700;
   const pendingSearch = showHits();
   assert.doesNotMatch(env.hitsEl.innerHTML, /\bskel\b/);
-  await new Promise((r) => setTimeout(r, 175));
+  await new Promise((r) => setTimeout(r, 560));
   assert.match(env.hitsEl.innerHTML, /class="hit surface skel"/);
   assert.equal(env.hitsEl.getAttribute('aria-busy'), 'true');
   await pendingSearch;

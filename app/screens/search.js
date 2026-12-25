@@ -15,7 +15,7 @@ import { hitText } from './library.js';
 import { lockPanel } from './private.js';
 
 const HIT_CHUNK = 16;
-export const SEARCH_SKELETON_DELAY_MS = 150;
+export const SEARCH_SKELETON_DELAY_MS = 500;
 let searchSeq = 0;
 let searchSkelTimer = 0;
 /** Why each shown result matched when it was not the title: id to "by <author>" or a genre. */

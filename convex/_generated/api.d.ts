@@ -8,8 +8,12 @@
  * @module
  */
 
+import type * as accountDelete from "../accountDelete.js";
 import type * as auth from "../auth.js";
+import type * as authRules from "../authRules.js";
 import type * as sync from "../sync.js";
+import type * as usage from "../usage.js";
+import type * as usageCleanup from "../usageCleanup.js";
 import type * as users from "../users.js";
 
 import type {
@@ -19,8 +23,12 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  accountDelete: typeof accountDelete;
   auth: typeof auth;
+  authRules: typeof authRules;
   sync: typeof sync;
+  usage: typeof usage;
+  usageCleanup: typeof usageCleanup;
   users: typeof users;
 }>;
 
@@ -53,4 +61,5 @@ export declare const internal: FilterApi<
 export declare const components: {
   auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
   authPassword: import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
 };

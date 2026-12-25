@@ -24,7 +24,9 @@
     "@capacitor/cli": "^7.4.4",
     "@capacitor/core": "^7.4.4",
     "@convex-dev/auth": "2.1.0",
-    "convex": "^1.51.2"
+    "@convex-dev/rate-limiter": "0.3.2",
+    "convex": "^1.51.2",
+    "password-hash-wasm": "0.0.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.1",

@@ -431,6 +431,19 @@ test('a server that takes usernames opens Create account without emailed codes',
   assert.equal(dom.byIdMap.get('authSubmit').textContent, 'Create account');
 });
 
+test('a server that takes usernames never shows Forgot password, also after Back to log in', async () => {
+  const { showLogin } = await import('../../app/screens/login.js');
+  showLogin({ auth: { accepts: 'username', minPassword: 8 }, onSignedIn: () => {} });
+  const forgot = dom.byIdMap.get('authForgotLink');
+  assert.equal(forgot.hidden, true);
+  await dom.byIdMap.get('authCreateLink').click();
+  assert.equal(forgot.hidden, false);
+  assert.equal(forgot.textContent, 'Back to log in');
+  await forgot.click();
+  assert.equal(dom.byIdMap.get('authSubmit').textContent, 'Log in');
+  assert.equal(forgot.hidden, true);
+});
+
 /** Fills the log-in form of a username server and submits it; returns the handles tests need. */
 async function tryLogin(login, password, signInError) {
   const { showLogin } = await import('../../app/screens/login.js');

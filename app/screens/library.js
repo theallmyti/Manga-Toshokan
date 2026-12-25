@@ -41,6 +41,9 @@ import { patchRun, reconcileKeyed, stamp, stampOf } from '../ui/keyed-list.js';
 import { byId, getStore, go, onLeaveScreen, onRenderScreen, registerActions, registerScreens, render, state, syncErrorBanner, syncUndoSnack, trySave, ui } from '../ui/router.js';
 
 export const FRAME_BUDGET_MS = 7;
+export const LIBRARY_SKELETON_DELAY_MS = 500;
+let skelTimer = 0;
+let skelShown = false;
 
 /** Builds one card, marked picked when Library select mode has it chosen. */
 function libCard(entry) {
@@ -224,7 +227,7 @@ export function listHTML() {
 /** Redraws only the #list container in place and schedules remaining chunks. */
 export function refreshList() {
   const list = $('#list');
-  if (!list) return;
+  if (!list || ui.loading) return;
   list.innerHTML = listHTML();
   scheduleListChunks(0);
 }
@@ -304,10 +307,30 @@ function libraryTopHTML() {
     + (ui.filter === 'all' ? '' : `<div class="notice veil"><p>Showing&nbsp;<b>${esc(filterName())}</b></p><button type="button" class="part" data-act="clearFilter">Show all</button></div>`);
 }
 
+/** Forgets the pending or shown Library skeleton. */
+function stopLibrarySkeleton() {
+  clearTimeout(skelTimer);
+  skelTimer = 0;
+  skelShown = false;
+}
+
+/** Fills the blank list with the skeleton when loading outlasts LIBRARY_SKELETON_DELAY_MS. Redraws do not restart the wait. */
+function scheduleLibrarySkeleton() {
+  if (!ui.loading) { stopLibrarySkeleton(); return; }
+  if (skelShown || skelTimer) return;
+  skelTimer = setTimeout(() => {
+    skelTimer = 0;
+    const list = $('#list');
+    if (!ui.loading || ui.screen !== 'library' || !list) return;
+    skelShown = true;
+    list.innerHTML = skeletonHTML();
+  }, LIBRARY_SKELETON_DELAY_MS);
+}
+
 /** Draws the Library screen including header, offline/filter/conflict notices and cards. */
 export function libraryHTML() {
   return libraryTopHTML()
-    + `<div class="list${ui.select ? ' selecting' : ''}" id="list" ${ui.loading ? 'aria-busy="true"' : ''}>${ui.loading ? skeletonHTML() : listHTML()}</div>`
+    + `<div class="list${ui.select ? ' selecting' : ''}" id="list" ${ui.loading ? 'aria-busy="true"' : ''}>${ui.loading ? (skelShown ? skeletonHTML() : '') : listHTML()}</div>`
     + (ui.select ? selectBarHTML() : '');
 }
 
@@ -841,7 +864,8 @@ export function countText(entries) {
 export function registerLibrary() {
   registerScreens({ library: libraryHTML });
   onRenderScreen((screen, targetScroll) => { if (screen === 'library') scheduleListChunks(targetScroll); });
-  onLeaveScreen((prev) => { if (prev === 'library') { stopChunks(); ui.select = null; } });
+  onRenderScreen((screen) => { if (screen === 'library') scheduleLibrarySkeleton(); });
+  onLeaveScreen((prev) => { if (prev === 'library') { stopChunks(); stopLibrarySkeleton(); ui.select = null; } });
   onRenderScreen((screen) => { document.documentElement.classList.toggle('selecting', screen === 'library' && Boolean(ui.select)); });
   registerActions({
     async open(d) {

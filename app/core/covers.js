@@ -76,6 +76,17 @@ export function createCoverRetries({ clock, schedule, cancel, ready, mounted, re
     wake();
   }
 
+  /** Gives every failed cover that is not gone for good a fresh set of tries, due now. */
+  function retryNow() {
+    const now = clock();
+    for (const entry of entries.values()) {
+      if (!entry.failed || entry.permanent || entry.running) continue;
+      entry.tries = 0;
+      entry.due = now;
+    }
+    wake();
+  }
+
   /** Records a failed address once per failure, so rerenders and repeated error events cannot reset its delay. */
   function fail(url, permanent = false) {
     let entry = entries.get(url);
@@ -94,5 +105,5 @@ export function createCoverRetries({ clock, schedule, cancel, ready, mounted, re
     return entries.get(url)?.failed === true;
   }
 
-  return { fail, failed, wake };
+  return { fail, failed, wake, retryNow };
 }

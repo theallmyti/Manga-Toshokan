@@ -988,8 +988,9 @@ test('Settings controls update in place without replacing root/control nodes or 
   await store.trash(e1.id);
   await store.trash(e2.id);
   go('trash');
-  dom.flushFrame();
-  dom.flushFrame();
+  // Cards are added within a per-frame time budget, so a busy machine needs more frames.
+  for (let i = 0; i < 20 && dom.screenEl.querySelectorAll('.card').length < 2; i += 1) dom.flushFrame();
+  assert.equal(dom.screenEl.querySelectorAll('.card').length, 2);
   const secondCardBefore = dom.screenEl.querySelectorAll('.card')[1];
   await dispatchAction('restore', { id: e1.id });
   assert.equal(dom.screenEl.querySelectorAll('.card').length, 1);

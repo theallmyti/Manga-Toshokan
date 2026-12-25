@@ -849,6 +849,8 @@ Library screen, Filter & Sort panel, Set chapter stepper, Check/Sources/Conflict
 - `patchLibrary`: Brings the mounted Library up to date with the store by series id instead of rebuilding the screen.
 - `toCard`: Moves focus back to a series card title link after an action or dialog.
 - `libraryTopHTML` (inside): The header and notices above the list (count, offline, sync error, conflicts, active filter).
+- `stopLibrarySkeleton` (inside): Forgets the pending or shown Library skeleton.
+- `scheduleLibrarySkeleton` (inside): Fills the blank list with the skeleton when loading outlasts LIBRARY_SKELETON_DELAY_MS.
 - `libraryHTML`: Draws the Library screen including header, offline/filter/conflict notices and cards.
 - `runCheckNow` (inside): Requests a server check, then checks due public links on the phone and reports the saved results.
 - `plusOne`: Handles +1 chapter tap: persists through store, updates card in place, buzzes and shows Undo +1.
@@ -1136,7 +1138,7 @@ Drawn placeholder covers, unread page-edge leaves, and test background artwork f
 - `imageIsGone` (inside): Reads a missing-cover status if Resource Timing exposed the most recent image load's response.
 - `coverError` (inside): Records the original HTTPS address and preserves a placeholder that the retry queue can find after redraws.
 - `loadRetryImage` (inside): Decodes one image offscreen with the cover's normal referrer policy and releases the retry slot on timeout.
-- `wireCoverErrors`: Wires cover placeholders and session retries, and returns a wake function for pull-to-refresh.
+- `wireCoverErrors`: Wires cover placeholders and session retries, and returns a retry-now function for pull-to-refresh.
 - `viewDistance`: Computes vertical distance in px between an IntersectionObserverEntry and the viewport (0 when visible).
 - `wireKeptCovers`: Gives pictures marked data-kept their kept copy when they come near the screen, loading visible covers first.
 - `leaves`: How many page edges peek out behind the cover: 0, 1, 2 or 3.

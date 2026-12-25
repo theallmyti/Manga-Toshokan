@@ -7,21 +7,36 @@ import { libraryKey } from './store.js';
 const SESSION_KEY = 'auth:convex:v1';
 const REFRESH_EARLY_MS = 60_000;
 const TIMEOUT_MS = 30_000;
-const SENTENCES = {
+/** A sentence for every code the server sends. Kept under 80 characters so a notice shows all of it. */
+export const SENTENCES = {
   INVALID_CREDENTIALS: 'Wrong email, username or password.',
   RATE_LIMITED: 'Too many tries. Wait a little and try again.',
   EMAIL_INVALID: 'Enter a valid email address.',
   USERNAME_INVALID: 'Usernames are 3 to 24 letters, numbers, dots or underscores.',
-  PASSWORD_TOO_SHORT: 'Use at least 8 characters.',
-  PASSWORD_TOO_LONG: 'Use at most 100 characters.',
+  NAME_INVALID: 'Enter a name of 1 to 120 characters.',
+  PHOTO_INVALID: 'That picture could not be saved. Choose a different one.',
+  PASSWORD_TOO_SHORT: 'That password is too short. Use at least 8 characters.',
+  PASSWORD_TOO_LONG: 'That password is too long. Use at most 100 characters.',
+  PASSWORD_HAS_SURROUNDING_WHITESPACE: 'Remove the spaces at the start or end of the password.',
   PASSWORD_TOO_COMMON: 'That password is too common. Choose another.',
-  EMAIL_TAKEN: 'An account with this email already exists.',
-  USERNAME_TAKEN: 'This username is already taken.',
+  EMAIL_TAKEN: 'An account with this email already exists. Log in instead.',
+  USERNAME_TAKEN: 'This username is already taken. Choose another.',
+  NOT_SIGNED_IN: 'You are signed out. Sign in again.',
+  OPERATION_REJECTED: 'The server did not accept that change. Refresh and try again.',
+};
+
+/** One sentence per way a request can fail without the server giving a code. */
+export const FAILURES = {
+  network: 'Could not reach the server. Check your connection and try again.',
+  timeout: 'The server took too long. Check your connection and try again.',
+  server: 'The server is busy or has a problem. Try again in a minute.',
+  unreadable: 'Got an unreadable answer. Check your network and try again.',
+  unknown: 'Something went wrong. Try again, or update the app if it keeps happening.',
 };
 
 /** An error carrying a short code the app can act on, with a sentence for the person. */
 function problem(code) {
-  const error = new Error(SENTENCES[code] || 'The server refused that.');
+  const error = new Error(SENTENCES[code] || FAILURES.unknown);
   error.code = code;
   return error;
 }
@@ -41,17 +56,26 @@ function caller(origin, fetch) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
-      const response = await liveRequest(fetch, new URL(`/api/${kind}`, origin), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ path, args, format: 'json' }),
-        signal: controller.signal,
-      });
+      /** A failure without a code, so callers keep treating it as worth another try. */
+      const failure = (kind) => new Error(FAILURES[controller.signal.aborted ? 'timeout' : kind]);
+      let response;
+      try {
+        response = await liveRequest(fetch, new URL(`/api/${kind}`, origin), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+          body: JSON.stringify({ path, args, format: 'json' }),
+          signal: controller.signal,
+        });
+      } catch {
+        throw failure('network');
+      }
+      const busy = response.status >= 500 || response.status === 429;
       let reply;
-      try { reply = await response.json(); } catch { throw new Error('The server sent an unreadable answer.'); }
+      try { reply = await response.json(); } catch { throw failure(busy ? 'server' : 'unreadable'); }
       if (reply?.status === 'success') return reply.value;
+      // A refusal can arrive with an error status, so the code is read before the status.
       if (typeof reply?.errorData === 'string') throw problem(reply.errorData);
-      throw new Error('The server could not do that. Try again.');
+      throw failure(busy || reply?.status === 'error' ? 'server' : 'unknown');
     } finally {
       clearTimeout(timer);
     }
@@ -137,7 +161,11 @@ export function createConvexAuth({ config, fetch, storage, clock = Date.now, onE
   }
 
   function signUp(email, password, username) {
-    return once(async () => enter(await call('mutation', 'auth:signUp', { email, username, password })));
+    return once(async () => {
+      const result = await call('mutation', 'auth:signUp', { email, username, password });
+      if (result?.error) throw problem(result.error);
+      return enter(result);
+    });
   }
 
   /** A fresh access token, shared by everyone who asks at the same moment. Refresh tokens are used once. */
